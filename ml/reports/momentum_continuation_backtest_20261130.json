@@ -1,0 +1,118 @@
+{
+  "strategy_version": "momentum_continuation_v1_20260625",
+  "config": {
+    "start_date": "2024-01-01",
+    "end_date": null,
+    "max_signals_per_day": 10,
+    "friction": 0.004,
+    "hold_days": [
+      1,
+      2,
+      3,
+      5,
+      10,
+      20
+    ],
+    "asof": "20261130"
+  },
+  "rows": 1388547,
+  "setup_count": 6589,
+  "filled_count": 5718,
+  "missed_gap_up_count": 556,
+  "summary": [
+    {
+      "hold_days": 1,
+      "n": 5718,
+      "mean_return": -0.008884651683604864,
+      "median_return": -0.01225311052583777,
+      "win_rate": 0.34679958027282265,
+      "p25": -0.03346513208920207,
+      "p75": 0.009941361933762775
+    },
+    {
+      "hold_days": 2,
+      "n": 5713,
+      "mean_return": -0.008480526090331434,
+      "median_return": -0.015312217194570096,
+      "win_rate": 0.37685979345352705,
+      "p25": -0.04620779220779225,
+      "p75": 0.020096385542168752
+    },
+    {
+      "hold_days": 3,
+      "n": 5713,
+      "mean_return": -0.008008058786404315,
+      "median_return": -0.01824501424501423,
+      "win_rate": 0.38141081743392263,
+      "p25": -0.056173913043478185,
+      "p75": 0.028258064516129004
+    },
+    {
+      "hold_days": 5,
+      "n": 5713,
+      "mean_return": -0.006217339408907563,
+      "median_return": -0.021064846416382284,
+      "win_rate": 0.3955890075266935,
+      "p25": -0.0713076923076923,
+      "p75": 0.039419267299864336
+    },
+    {
+      "hold_days": 10,
+      "n": 5693,
+      "mean_return": -0.0021448523656110467,
+      "median_return": -0.024289855072463725,
+      "win_rate": 0.4092745476901458,
+      "p25": -0.09578082191780823,
+      "p75": 0.06266666666666665
+    },
+    {
+      "hold_days": 20,
+      "n": 5630,
+      "mean_return": 0.005950730218726828,
+      "median_return": -0.037163154558794154,
+      "win_rate": 0.4113676731793961,
+      "p25": -0.12943317176444366,
+      "p75": 0.09444049610379007
+    }
+  ],
+  "latest_setups": [
+    {
+      "Date": "2026-11-27",
+      "ticker": "2355",
+      "name": "敬鵬",
+      "sector": "電子零組件業",
+      "Close": 59.2,
+      "momentum_score": 0.64719,
+      "momentum_setup_age_days": 0.0,
+      "momentum_entry_low": 57.128,
+      "momentum_entry_limit": 59.2,
+      "momentum_entry_high": 60.088,
+      "price_vs_ma5": 0.0324380886,
+      "price_vs_ma20": 0.0833066471,
+      "price_vs_ma60": 0.2208912644,
+      "volume_ratio_20d": 1.9208508338,
+      "RSI_14": 56.3242366284,
+      "MACDh_12_26_9": 0.041191882,
+      "missed_gap_up": false
+    },
+    {
+      "Date": "2026-11-27",
+      "ticker": "7767",
+      "name": "仁大資訊",
+      "sector": "資訊服務業",
+      "Close": 58.0,
+      "momentum_score": 0.526289,
+      "momentum_setup_age_days": 0.0,
+      "momentum_entry_low": 55.97,
+      "momentum_entry_limit": 58.0,
+      "momentum_entry_high": 58.87,
+      "price_vs_ma5": 0.0514865845,
+      "price_vs_ma20": 0.0717420428,
+      "price_vs_ma60": 0.1939479192,
+      "volume_ratio_20d": 3.2216546908,
+      "RSI_14": 56.8935031009,
+      "MACDh_12_26_9": 0.0490015932,
+      "missed_gap_up": false
+    }
+  ]
+}
