@@ -1,0 +1,156 @@
+{
+  "strategy_version": "momentum_continuation_v1_20260625",
+  "config": {
+    "start_date": "2024-01-01",
+    "end_date": null,
+    "max_signals_per_day": 10,
+    "friction": 0.004,
+    "hold_days": [
+      1,
+      2,
+      3,
+      5,
+      10,
+      20
+    ],
+    "asof": "20261204"
+  },
+  "rows": 1396804,
+  "setup_count": 6613,
+  "filled_count": 5737,
+  "missed_gap_up_count": 559,
+  "summary": [
+    {
+      "hold_days": 1,
+      "n": 5737,
+      "mean_return": -0.008679370083169952,
+      "median_return": -0.012196721311475419,
+      "win_rate": 0.34843995119400384,
+      "p25": -0.03341176470588236,
+      "p75": 0.010289006683567473
+    },
+    {
+      "hold_days": 2,
+      "n": 5731,
+      "mean_return": -0.008250749847188828,
+      "median_return": -0.015146496815286566,
+      "win_rate": 0.37794451230151804,
+      "p25": -0.046088763786876985,
+      "p75": 0.020322391060588422
+    },
+    {
+      "hold_days": 3,
+      "n": 5725,
+      "mean_return": -0.0077377407817604636,
+      "median_return": -0.018150943396226468,
+      "win_rate": 0.382707423580786,
+      "p25": -0.056100840336134494,
+      "p75": 0.028537960954446943
+    },
+    {
+      "hold_days": 5,
+      "n": 5718,
+      "mean_return": -0.0060722595080724825,
+      "median_return": -0.020968347505614545,
+      "win_rate": 0.39594263728576423,
+      "p25": -0.07126126814362121,
+      "p75": 0.039478260869565185
+    },
+    {
+      "hold_days": 10,
+      "n": 5712,
+      "mean_return": -0.002369565168716034,
+      "median_return": -0.0242998857399741,
+      "win_rate": 0.40878851540616246,
+      "p25": -0.09583673469387755,
+      "p75": 0.06217078778095725
+    },
+    {
+      "hold_days": 20,
+      "n": 5659,
+      "mean_return": 0.005813578714025927,
+      "median_return": -0.0372681017612525,
+      "win_rate": 0.41120339282558754,
+      "p25": -0.1297862249482361,
+      "p75": 0.09443539635265796
+    }
+  ],
+  "latest_setups": [
+    {
+      "Date": "2026-12-03",
+      "ticker": "5457",
+      "name": "宣德",
+      "sector": "電子零組件業",
+      "Close": 32.3,
+      "momentum_score": 0.701816,
+      "momentum_setup_age_days": 0.0,
+      "momentum_entry_low": 31.1695,
+      "momentum_entry_limit": 32.3,
+      "momentum_entry_high": 32.7845,
+      "price_vs_ma5": 0.0319488818,
+      "price_vs_ma20": 0.3070308548,
+      "price_vs_ma60": 0.337843435,
+      "volume_ratio_20d": 3.3579436259,
+      "RSI_14": 68.1286673687,
+      "MACDh_12_26_9": 1.0550997316,
+      "missed_gap_up": false
+    },
+    {
+      "Date": "2026-12-03",
+      "ticker": "2453",
+      "name": "凌群",
+      "sector": "資訊服務業",
+      "Close": 65.7,
+      "momentum_score": 0.644616,
+      "momentum_setup_age_days": 0.0,
+      "momentum_entry_low": 63.4005,
+      "momentum_entry_limit": 65.7,
+      "momentum_entry_high": 66.6855,
+      "price_vs_ma5": 0.0572899903,
+      "price_vs_ma20": 0.1329539576,
+      "price_vs_ma60": 0.1988321878,
+      "volume_ratio_20d": 2.2760053088,
+      "RSI_14": 66.8013320885,
+      "MACDh_12_26_9": 0.8728201799,
+      "missed_gap_up": false
+    },
+    {
+      "Date": "2026-12-03",
+      "ticker": "8415",
+      "name": "大國鋼",
+      "sector": "鋼鐵工業",
+      "Close": 49.1,
+      "momentum_score": 0.631483,
+      "momentum_setup_age_days": 0.0,
+      "momentum_entry_low": 47.3815,
+      "momentum_entry_limit": 49.1,
+      "momentum_entry_high": 49.8365,
+      "price_vs_ma5": 0.0694837726,
+      "price_vs_ma20": 0.1926159825,
+      "price_vs_ma60": 0.3023296936,
+      "volume_ratio_20d": 1.4570947705,
+      "RSI_14": 75.708287668,
+      "MACDh_12_26_9": 0.8533458367,
+      "missed_gap_up": false
+    },
+    {
+      "Date": "2026-12-03",
+      "ticker": "3701",
+      "name": "大眾控",
+      "sector": "電腦及週邊設備業",
+      "Close": 66.8,
+      "momentum_score": 0.543956,
+      "momentum_setup_age_days": 0.0,
+      "momentum_entry_low": 64.462,
+      "momentum_entry_limit": 66.8,
+      "momentum_entry_high": 67.802,
+      "price_vs_ma5": 0.0711994869,
+      "price_vs_ma20": 0.1472735079,
+      "price_vs_ma60": 0.253812585,
+      "volume_ratio_20d": 1.1851820482,
+      "RSI_14": 58.5306900776,
+      "MACDh_12_26_9": 0.8285160103,
+      "missed_gap_up": false
+    }
+  ]
+}
