@@ -98,6 +98,15 @@
   與 Phase-1 `exec_verify_daily_bars` 同一支程式、無互斥鎖,交易日會在 Step1 抓取進行中執行並搶先修補,使排程 log 與告警看到 0 檔。
   不要重新啟用或另建獨立校驗排程;細節與還原方式見 `docs/STRATEGY_overview.md`「TpexBarVerify retired」。
   診斷修補量時兩個檔都要看:`logs/tpex_bar_verify.log`(每次執行一行)與當日 `logs/smart_update_auto_*.log`。
+- **校驗 log 的 `WARNING` 只在有事時出現(2026-12-07)**:`verify_otc_bars.py` 原本「修復 >50 檔」就印
+  `WARNING: repaired N files`,全市場校驗上線後每晚約 1,950 檔必然觸發(Step1 的 Yahoo 值與官方幾乎逐檔不同:
+  價格是 float32 尾數,最大相對差 5.7e-08;成交量是口徑差),警告失去意義。現在只有 `price_rows_material>0`
+  或 `rows_dropped>0` 才印,明細在 `logs/official_bar_repair_<日期>.csv`。ntfy 告警門檻不變(實質不符 >50 列)。
+  10/13~12/07 共 18 列實質不符,兩類:(a) 當日 Yahoo 的高/低價與官方差一檔以上;(b) 除息日 Step1 把前一交易日那列
+  重寫成 Yahoo **還原價**(如 2028 於 10/22:16.35 對官方 16.55)。兩類都在同一輪匯入前被校驗改回官方值。
+  成交量口徑差的來源:上櫃官方量只算整張、Yahoo 含零股;**上市官方量含鉅額交易、Yahoo 不含**(12/07 的 2905:
+  官方 36,883,165 股、Yahoo 883,165 股,差額等於證交所鉅額交易表的 36,000,000 股)——後者對量能特徵與 gate 的影響
+  另以事前登記回測評估。
 - **Yahoo 非交易日假棒(2026-09-21)**:yfinance 對冷門上櫃股(5276/5878)回傳日期落在週日 9/20 的即時報價棒,
   有量且非平價,逃過 `_drop_fake_flat_bars` 的零量平價檢查;`verify_otc_bars._recent_local_dates` 把 9/20 納入
   查詢窗口→TWSE MI_INDEX 回「沒有符合條件的資料」→verifier fail closed→SKIP ingest/DataA/entry 整條 Phase-1。

@@ -45,6 +45,27 @@ def test_verifier_counts_material_price_rows_separately(tmp_path, monkeypatch):
     assert repair.groupby("ticker")["price_material"].sum().to_dict() == {"1111": 0, "2222": 0, "3333": 5}
 
 
+@pytest.mark.parametrize("summary, expect_text", [
+    # 每晚的常態:近兩千檔只差尾數與成交量 → 不出聲(2026-12-07 前這種日子每晚都印 WARNING)
+    ({"dates": 5, "files_patched": 1942, "rows_patched": 1942, "rows_dropped": 0, "price_rows_material": 0}, None),
+    ({"dates": 5, "files_patched": 1951, "rows_patched": 1951, "rows_dropped": 0, "price_rows_material": 3},
+     "3 material price rows"),
+    ({"dates": 5, "files_patched": 2, "rows_patched": 2, "rows_dropped": 2, "price_rows_material": 0},
+     "2 non-trading-day rows"),
+])
+def test_stdout_warning_only_for_material_price_rows_or_dropped_rows(tmp_path, monkeypatch, capsys, summary, expect_text):
+    monkeypatch.setattr(verify_otc_bars, "LOG", tmp_path)
+    monkeypatch.setattr(verify_otc_bars, "run", lambda lookback: summary)
+    monkeypatch.setattr("sys.argv", ["verify_otc_bars.py"])
+    verify_otc_bars.main()
+    out = capsys.readouterr().out
+    assert f"files_patched={summary['files_patched']}" in out          # 排程用正則讀這一行,格式不可變
+    assert ("WARNING" in out) is (expect_text is not None)
+    if expect_text:
+        assert expect_text in out and "official_bar_repair_" in out
+    assert len(out.strip()) <= 300                                     # 排程只記 stdout 最後 300 字,摘要行不可被擠掉
+
+
 @pytest.mark.parametrize("stdout, expect_alarm, expect_text", [
     ("verify_official_bars: dates=5 files_patched=615 rows_patched=615 rows_dropped=0 price_rows_material=0", False, ""),
     ("verify_official_bars: dates=5 files_patched=900 rows_patched=900 rows_dropped=0 price_rows_material=120", True, "價格實質不符 120 列"),

@@ -171,10 +171,12 @@ def main() -> None:
     print(message)
     with (LOG / "tpex_bar_verify.log").open("a", encoding="utf-8") as handle:
         handle.write(message + "\n")
-    if summary["files_patched"] > 50:
+    # 修復檔數每晚都近兩千(Yahoo float32 尾數+成交量口徑),不是異常;只有價格實質不符或刪列才出聲。
+    if summary["price_rows_material"] or summary["rows_dropped"]:
         print(
-            f"WARNING: repaired {summary['files_patched']} files; signals generated before "
-            "this verifier used non-final or wrong-basis bars"
+            f"WARNING: {summary['price_rows_material']} material price rows (gap >"
+            f"{PRICE_MATERIAL_TOLERANCE:.2%} or missing) and {summary['rows_dropped']} non-trading-day rows "
+            f"fixed; see logs/official_bar_repair_{datetime.now():%Y%m%d}.csv"
         )
 
 
