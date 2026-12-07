@@ -1,142 +1,12 @@
 {
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "hits": [
-    {
-      "ticker": "1569",
-      "name": "濱川",
-      "sector": "電腦及週邊設備業",
-      "released": "2026-11-30",
-      "days_since": 7,
-      "known_yoy": 133.52,
-      "rev_window": true,
-      "dual_fuse": true
-    },
-    {
-      "ticker": "6715",
-      "name": "嘉基",
-      "sector": "電子零組件業",
-      "released": "2026-11-30",
-      "days_since": 7,
-      "known_yoy": -5.94,
-      "rev_window": true,
-      "dual_fuse": false
-    },
-    {
-      "ticker": "6451",
-      "name": "訊芯-KY",
-      "sector": "半導體業",
-      "released": "2026-11-30",
-      "days_since": 7,
-      "known_yoy": 10.52,
-      "rev_window": true,
-      "dual_fuse": false
-    },
-    {
-      "ticker": "4927",
-      "name": "泰鼎-KY",
-      "sector": "電子零組件業",
-      "released": "2026-11-30",
-      "days_since": 7,
-      "known_yoy": 87.0,
-      "rev_window": true,
-      "dual_fuse": true
-    },
-    {
-      "ticker": "8021",
-      "name": "尖點",
-      "sector": "其他電子業",
-      "released": "2026-11-30",
-      "days_since": 7,
-      "known_yoy": 93.52,
-      "rev_window": true,
-      "dual_fuse": true
-    },
-    {
-      "ticker": "4526",
-      "name": "東台",
-      "sector": "電機機械",
-      "released": "2026-11-30",
-      "days_since": 7,
-      "known_yoy": -12.06,
-      "rev_window": true,
-      "dual_fuse": false
-    },
-    {
-      "ticker": "8042",
-      "name": "金山電",
-      "sector": "電子零組件業",
-      "released": "2026-11-30",
-      "days_since": 7,
-      "known_yoy": 4.5,
-      "rev_window": true,
-      "dual_fuse": false
-    },
-    {
-      "ticker": "3081",
-      "name": "聯亞",
-      "sector": "通信網路業",
-      "released": "2026-11-30",
-      "days_since": 7,
-      "known_yoy": 182.96,
-      "rev_window": true,
-      "dual_fuse": true
-    },
-    {
-      "ticker": "3363",
-      "name": "上詮",
-      "sector": "通信網路業",
-      "released": "2026-11-30",
-      "days_since": 7,
-      "known_yoy": 70.35,
-      "rev_window": true,
-      "dual_fuse": true
-    },
-    {
-      "ticker": "3354",
-      "name": "律勝",
-      "sector": "電子零組件業",
-      "released": "2026-11-30",
-      "days_since": 7,
-      "known_yoy": 28.92,
-      "rev_window": true,
-      "dual_fuse": false
-    },
-    {
-      "ticker": "3162",
-      "name": "精確",
-      "sector": "電機機械",
-      "released": "2026-11-30",
-      "days_since": 7,
-      "known_yoy": 63.11,
-      "rev_window": true,
-      "dual_fuse": true
-    },
-    {
-      "ticker": "3693",
-      "name": "營邦",
-      "sector": "電腦及週邊設備業",
-      "released": "2026-12-01",
-      "days_since": 6,
-      "known_yoy": 231.87,
-      "rev_window": true,
-      "dual_fuse": true
-    },
-    {
-      "ticker": "4716",
-      "name": "大立",
-      "sector": "化學工業",
-      "released": "2026-12-01",
-      "days_since": 6,
-      "known_yoy": -16.24,
-      "rev_window": true,
-      "dual_fuse": false
-    },
     {
       "ticker": "3287",
       "name": "廣寰科",
       "sector": "電腦及週邊設備業",
       "released": "2026-12-01",
-      "days_since": 6,
+      "days_since": 7,
       "known_yoy": -16.39,
       "rev_window": true,
       "dual_fuse": false
@@ -146,17 +16,37 @@
       "name": "創意",
       "sector": "半導體業",
       "released": "2026-12-01",
-      "days_since": 6,
+      "days_since": 7,
       "known_yoy": 126.96,
       "rev_window": true,
       "dual_fuse": true
+    },
+    {
+      "ticker": "3693",
+      "name": "營邦",
+      "sector": "電腦及週邊設備業",
+      "released": "2026-12-01",
+      "days_since": 7,
+      "known_yoy": 231.87,
+      "rev_window": true,
+      "dual_fuse": true
+    },
+    {
+      "ticker": "4716",
+      "name": "大立",
+      "sector": "化學工業",
+      "released": "2026-12-01",
+      "days_since": 7,
+      "known_yoy": -16.24,
+      "rev_window": true,
+      "dual_fuse": false
     },
     {
       "ticker": "6456",
       "name": "GIS-KY",
       "sector": "光電業",
       "released": "2026-12-01",
-      "days_since": 6,
+      "days_since": 7,
       "known_yoy": 167.49,
       "rev_window": true,
       "dual_fuse": true
@@ -166,8 +56,18 @@
       "name": "台勝科",
       "sector": "半導體業",
       "released": "2026-12-02",
-      "days_since": 5,
+      "days_since": 6,
       "known_yoy": 28.84,
+      "rev_window": true,
+      "dual_fuse": false
+    },
+    {
+      "ticker": "3593",
+      "name": "力銘",
+      "sector": "電子零組件業",
+      "released": "2026-12-02",
+      "days_since": 6,
+      "known_yoy": -13.31,
       "rev_window": true,
       "dual_fuse": false
     },
@@ -176,28 +76,28 @@
       "name": "達航科技",
       "sector": "其他電子業",
       "released": "2026-12-02",
-      "days_since": 5,
+      "days_since": 6,
       "known_yoy": 41.89,
       "rev_window": true,
       "dual_fuse": true
-    },
-    {
-      "ticker": "3593",
-      "name": "力銘",
-      "sector": "電子零組件業",
-      "released": "2026-12-02",
-      "days_since": 5,
-      "known_yoy": -13.31,
-      "rev_window": true,
-      "dual_fuse": false
     },
     {
       "ticker": "6697",
       "name": "東捷資訊",
       "sector": "資訊服務業",
       "released": "2026-12-02",
-      "days_since": 5,
+      "days_since": 6,
       "known_yoy": 8.1,
+      "rev_window": true,
+      "dual_fuse": false
+    },
+    {
+      "ticker": "3259",
+      "name": "鑫創",
+      "sector": "半導體業",
+      "released": "2026-12-03",
+      "days_since": 5,
+      "known_yoy": -63.04,
       "rev_window": true,
       "dual_fuse": false
     },
@@ -206,7 +106,7 @@
       "name": "漢康-KY創",
       "sector": "生技醫療業",
       "released": "2026-12-03",
-      "days_since": 4,
+      "days_since": 5,
       "known_yoy": 999999.99,
       "rev_window": true,
       "dual_fuse": true
@@ -216,27 +116,17 @@
       "name": "",
       "sector": "",
       "released": "2026-12-03",
-      "days_since": 4,
+      "days_since": 5,
       "known_yoy": 61.88,
       "rev_window": true,
       "dual_fuse": true
-    },
-    {
-      "ticker": "3259",
-      "name": "鑫創",
-      "sector": "半導體業",
-      "released": "2026-12-03",
-      "days_since": 4,
-      "known_yoy": -63.04,
-      "rev_window": true,
-      "dual_fuse": false
     },
     {
       "ticker": "5013",
       "name": "強新",
       "sector": "鋼鐵工業",
       "released": "2026-12-04",
-      "days_since": 3,
+      "days_since": 4,
       "known_yoy": 39.86,
       "rev_window": true,
       "dual_fuse": true
