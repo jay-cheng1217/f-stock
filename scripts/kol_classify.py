@@ -6,6 +6,10 @@
 每則擷取 {symbol, market, stance, confidence, reason},寫入 mentions。
 無標的貼文也標記 classified_at,避免重複送。
 
+解析失敗的單位是「一則貼文」不是「一批」(2026-12-07):模型把 15 則裡最後一個物件寫壞
+(`"mentions[]}`),舊寫法整批丟棄、隔天原樣再送,temperature=0 下每天壞在同一處,
+11/04~11/05 的 15 則因此卡了一個月。見 `_classify_batch`。
+
 stance 定義(dashboard 語意):
   bullish  = 明確看多該股(論點/加碼/目標)
   bearish  = 明確看空(風險警告/出脫/毒性融資)
@@ -90,6 +94,52 @@ def _parse(out: str) -> list[dict] | None:
         return None
 
 
+def _salvage(out: str) -> dict[str, list]:
+    """整個陣列解析失敗時,逐一撈出格式完整的貼文物件:post_id → mentions。
+
+    只收「有 post_id 且 mentions 是 list」的物件;寫壞的那一則不在結果裡,呼叫端視同模型漏答、留待下次。
+    """
+    decoder = json.JSONDecoder()
+    found: dict[str, list] = {}
+    pos = 0
+    while (start := out.find("{", pos)) != -1:
+        try:
+            obj, end = decoder.raw_decode(out, start)
+        except ValueError:
+            pos = start + 1
+            continue
+        if isinstance(obj, dict) and "post_id" in obj and isinstance(obj.get("mentions"), list):
+            found[str(obj["post_id"])] = obj["mentions"]
+        pos = end
+    return found
+
+
+def _classify_batch(batch: list[tuple]) -> dict[str, list]:
+    """分類一批貼文,回 post_id → mentions;沒出現在結果裡的貼文維持未分類。
+
+    模型設 temperature=0,同一份輸入重送只會得到同一份輸出,所以失敗時不原樣重試:
+    先撈格式完整的物件,一個都撈不到才把批次對半拆開重送(輸入不同,輸出才會不同)。
+    伺服器沒回應(out is None)不拆批——那是連線問題,拆了只會把逾時乘上好幾倍。
+    """
+    body = "\n".join(f'--- post_id: {pid}\n{txt[:800]}' for pid, txt in batch)
+    out = _claude(PROMPT_HEAD + body)
+    if not out:
+        return {}
+    parsed = _parse(out)
+    if parsed is not None:
+        return {str(p.get("post_id")): p.get("mentions") or [] for p in parsed if isinstance(p, dict)}
+    salvaged = _salvage(out)
+    if salvaged:
+        _log(f"batch of {len(batch)} parse FAIL, salvaged {len(salvaged)} well-formed posts")
+        return salvaged
+    if len(batch) == 1:
+        _log(f"post {batch[0][0]} parse FAIL, left unclassified")
+        return {}
+    _log(f"batch of {len(batch)} parse FAIL, nothing salvageable, splitting in half")
+    mid = len(batch) // 2
+    return {**_classify_batch(batch[:mid]), **_classify_batch(batch[mid:])}
+
+
 def enrich_meta(con: sqlite3.Connection) -> None:
     """v2:為新 symbol 補公司名+供應鏈定位標籤(一次性,快取於 symbol_meta)。"""
     con.execute("create table if not exists symbol_meta("
@@ -137,16 +187,10 @@ def run(limit: int | None) -> None:
     done = 0
     for i in range(0, len(rows), BATCH):
         batch = rows[i:i + BATCH]
-        body = "\n".join(f'--- post_id: {pid}\n{txt[:800]}' for pid, txt in batch)
-        out = _claude(PROMPT_HEAD + body)
-        parsed = _parse(out) if out else None
-        if parsed is None:
-            out2 = _claude(PROMPT_HEAD + body)  # 重試一次
-            parsed = _parse(out2) if out2 else None
-        if parsed is None:
-            _log(f"batch {i//BATCH} parse FAIL, skip {len(batch)} posts")
+        by_id = _classify_batch(batch)
+        if not by_id:
+            _log(f"batch {i//BATCH} got no usable answer, {len(batch)} posts left unclassified")
             continue
-        by_id = {str(p.get("post_id")): p.get("mentions") or [] for p in parsed}
         now = datetime.now(timezone.utc).isoformat()
         for pid, _ in batch:
             mts = by_id.get(str(pid))
