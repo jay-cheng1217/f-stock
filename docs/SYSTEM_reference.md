@@ -135,6 +135,20 @@ Layer 3: API/ML    app.py (FastAPI) + ml/ (LightGBM 預測)
 - RETRAIN-03 正式稽核為 `ml/reports/retrain03_price_integrity_20260717.md`：2020 年後
   OHLC / 非正價格 / duplicate 違規均 0，公司行動日假跳幅 0，新未解釋跳幅 0。
 
+**日K 成交量口徑**（2026-12-07 確認；兩個市場不同口徑）：
+- `Volume` 單位是股，以官方行情表為準（每晚 `scripts/verify_otc_bars.py` 覆寫最近 5 個交易日）。2021~2026 抽六個交易日，
+  日K 與官方行情表逐檔 100% 相同（上市、上櫃皆然）——歷史與上線同一口徑，沒有 train/serve 落差。
+- **上市**（TWSE `MI_INDEX type=ALLBUT0999` 成交股數）**含鉅額交易**；**上櫃**（TPEx `otc_quotes_no1430` 成交股數）
+  **不含鉅額**，且只算整張。上櫃不含鉅額的直接證據是 2026 年：1,521 筆上櫃鉅額日中 25% 的鉅額量大於行情量；
+  更早年度沒有上櫃鉅額資料可驗，屬推論。上櫃轉上市的股票在轉板日換口徑。
+- Yahoo 的量：上市不含鉅額、上櫃含零股，所以 Step1 抓到的值每晚幾乎逐檔被校驗改寫（不是異常）。
+- 鉅額資料來源：上市 `scripts/fetch_twse_block_trades.py`（證交所 BFIAUU「鉅額交易日成交資訊-單一證券」，逐日原始 payload
+  存 `logs/official_block_trade_cache/twse/`，2020-01-02 起；`load_block_trades()` 讀明細）。該端點對「當日無鉅額」與
+  「非交易日」回的都是 `stat=OK` 加空陣列，所以只問官方行情快取裡有的交易日，空資料日用 `--recheck-empty` 複查；
+  寫入快取前驗「明細股數加總＝總計列」（金額因外幣 ETF 換匯後才加總，對不上是正常的，不驗）。
+  上櫃只有當年度 openapi `tpex_daily_trade_block_day`，以**名稱**為鍵（沒有代號）。
+- 目前系統沒有任何地方扣除鉅額；要不要處理、怎麼處理，由事前登記回測決定（進行中）。
+
 ## 開發工具：CodeGraph（程式碼圖譜 MCP，2026-11-05 安裝）
 - 來源 `colbymchenry/codegraph`（repo 本機備份於 `F:\codegraph`），CLI 裝在
   `%LOCALAPPDATA%\codegraph\current\bin`（已加入 user PATH），升級 `codegraph upgrade`、
