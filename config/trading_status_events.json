@@ -148,13 +148,27 @@
       "ticker": "1589",
       "status": "suspended",
       "effective_from": "2026-04-07",
-      "effective_until": null,
+      "effective_until": "2026-11-18",
       "available_on": "2026-04-01",
       "verified_on": "2026-09-06",
       "source_url": "https://dsp.twse.com.tw/public/static/downloads/announcement/official/S-11517009561-1.pdf",
       "source_sha256": "0ab6c05f415395343f413beac86db65fbb5b7899791707ad5ed94c6408cf2a55",
       "source_snapshot": "output/latest_bar_coverage_20260906/staging/S-11517009561-1.pdf",
       "reason": "未如期申報財報；PDF第1頁及9/6官方停止買賣表交叉核對",
+      "scheduled_resumption": null
+    },
+    {
+      "id": "1589_terminated_2026-11-18",
+      "ticker": "1589",
+      "status": "terminated",
+      "effective_from": "2026-11-18",
+      "effective_until": null,
+      "available_on": "2026-12-07",
+      "verified_on": "2026-12-07",
+      "source_url": "https://www.twse.com.tw/rwd/zh/company/suspendListing?response=json",
+      "source_sha256": "eb94aef339253c87988dee61b97d210158d379178c3cb33ee3fa2229a406fa1f",
+      "source_snapshot": "output/latest_bar_coverage_20261207/staging/twse_suspendListing.json",
+      "reason": "官方終止上市公司表 115/11/18 永冠-KY;自 2026-04-07 停止買賣後未恢復,本機最後K棒 2026-04-02;清單未含原公告日,以首次驗證日作保守available_on",
       "scheduled_resumption": null
     },
     {
@@ -184,7 +198,35 @@
       "source_snapshot": "output/latest_bar_coverage_20261012/staging/tpex_delisted.json",
       "reason": "官方終止上櫃表 115-10-01;股份轉換為精成科(6191)100%子公司;清單未含原公告日,以首次驗證日作保守available_on;本機最後K棒2026-09-22",
       "scheduled_resumption": null
+    },
+    {
+      "id": "8084_suspended_2026-11-18",
+      "ticker": "8084",
+      "status": "suspended",
+      "effective_from": "2026-11-18",
+      "effective_until": null,
+      "available_on": "2026-12-07",
+      "verified_on": "2026-12-07",
+      "source_url": "https://www.tpex.org.tw/openapi/v1/tpex_cmode",
+      "source_sha256": "fc78c7692079feed3dde955c0ebbe76b11e88c5ea15ddcbe002d8f1398049b9b",
+      "source_snapshot": "output/latest_bar_coverage_20261207/staging/tpex_cmode.json",
+      "reason": "櫃買「變更交易、分盤交易、管理股票與停止交易資訊」115/12/07 列巨虹停止交易=Y、財報未依規公告=Y;官方行情 11/17 有列(收 5.54)、11/18 起無列,停止交易起日取首次缺席日;來源未列起日與公告日,以首次驗證日作保守available_on",
+      "scheduled_resumption": null
+    },
+    {
+      "id": "0053_suspended_2026-12-02",
+      "ticker": "0053",
+      "status": "suspended",
+      "effective_from": "2026-12-02",
+      "effective_until": "2026-12-08",
+      "available_on": "2026-12-07",
+      "verified_on": "2026-12-07",
+      "source_url": "https://www.twse.com.tw/rwd/zh/split/TWTCAU?response=json",
+      "source_sha256": "c48c162c831683019674cf5381cde49df21e8f9ec26467d5f766ce5b7505ba6c",
+      "source_snapshot": "output/latest_bar_coverage_20261207/staging/twse_TWTCAU.json",
+      "reason": "ETF 分割(1 拆 8):官方「ETF分割(反分割)恢復買賣參考價格」列元大科技市值 115/12/08 恢復買賣、停止買賣前收盤 214.75(=本機 12/01 收盤)、參考價 26.84;官方行情 12/01 有列、12/02 起無列,停止買賣起日取首次缺席日;來源未列公告日,以首次驗證日作保守available_on",
+      "scheduled_resumption": "2026-12-08"
     }
   ],
-  "last_updated": "2026-10-12"
+  "last_updated": "2026-12-07"
 }

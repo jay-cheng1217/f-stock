@@ -87,6 +87,13 @@
   `ml/dataset._drop_stale_latest_rows` 剔除最後一筆不等於整批資料日的股票(停牌、減資換股、下櫃),恢復交易隔天自動回來;
   剔除超過 5% 直接報錯(疑似半匯入)。固定快照 A/B 見 `ml/reports/ab_live_universe_exclusion_20261012.md`。
   (4) **3718 中光電投控不串接 5371 價格歷史**(9/6 名冊紀錄,2026-10-12 PM 再確認不例外)。
+  (5) **補登取證端點(2026-12-07 補 0053/8084/1589 時實測可用)**:上櫃停止交易 `tpex.org.tw/openapi/v1/tpex_cmode`
+  (只列當日狀態,沒有起日);ETF 分割停牌 `twse.com.tw/rwd/zh/split/TWTCAU`(恢復日+停牌前收盤);上市終止
+  `twse.com.tw/rwd/zh/company/suspendListing`;上櫃終止 `tpex.org.tw/www/zh-tw/company/deListed`。來源沒有起日時,
+  起日取 `logs/official_daily_history_cache/` 官方行情首次缺席日並在 reason 註明;原檔存 `output/latest_bar_coverage_<日期>/staging/`
+  (不入版控,名冊記 sha256)。減資停牌會由 `explain_capital_reduction_halts` 自動解釋,ETF 分割停牌不會,要手動補登。
+  停牌轉終止的寫法:既有停牌事件 `effective_until` 設為終止日,再加一筆 `terminated`(同 5371/4130/2867)。
+  名冊在憑證來源內,改動要排在晚間 Phase-1 結束後(當晚憑證本來就已過期,隔天 Phase-2 重新發布)。
 - **官方終盤校驗只有一條路(2026-10-13 PM 核可)**:獨立排程 TpexBarVerify(20:15 跑 `scripts/verify_otc_bars.py`)已停用——
   與 Phase-1 `exec_verify_daily_bars` 同一支程式、無互斥鎖,交易日會在 Step1 抓取進行中執行並搶先修補,使排程 log 與告警看到 0 檔。
   不要重新啟用或另建獨立校驗排程;細節與還原方式見 `docs/STRATEGY_overview.md`「TpexBarVerify retired」。
