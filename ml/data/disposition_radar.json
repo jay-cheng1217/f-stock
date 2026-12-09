@@ -1,42 +1,12 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "hits": [
-    {
-      "ticker": "3532",
-      "name": "台勝科",
-      "sector": "半導體業",
-      "released": "2026-12-02",
-      "days_since": 7,
-      "known_yoy": 28.84,
-      "rev_window": true,
-      "dual_fuse": false
-    },
-    {
-      "ticker": "3593",
-      "name": "力銘",
-      "sector": "電子零組件業",
-      "released": "2026-12-02",
-      "days_since": 7,
-      "known_yoy": -13.31,
-      "rev_window": true,
-      "dual_fuse": false
-    },
-    {
-      "ticker": "6697",
-      "name": "東捷資訊",
-      "sector": "資訊服務業",
-      "released": "2026-12-02",
-      "days_since": 7,
-      "known_yoy": 8.1,
-      "rev_window": true,
-      "dual_fuse": false
-    },
     {
       "ticker": "3259",
       "name": "鑫創",
       "sector": "半導體業",
       "released": "2026-12-03",
-      "days_since": 6,
+      "days_since": 7,
       "known_yoy": -63.04,
       "rev_window": true,
       "dual_fuse": false
@@ -46,7 +16,7 @@
       "name": "漢康-KY創",
       "sector": "生技醫療業",
       "released": "2026-12-03",
-      "days_since": 6,
+      "days_since": 7,
       "known_yoy": 999999.99,
       "rev_window": true,
       "dual_fuse": true
@@ -56,7 +26,7 @@
       "name": "",
       "sector": "",
       "released": "2026-12-03",
-      "days_since": 6,
+      "days_since": 7,
       "known_yoy": 61.88,
       "rev_window": true,
       "dual_fuse": true
@@ -66,7 +36,7 @@
       "name": "強新",
       "sector": "鋼鐵工業",
       "released": "2026-12-04",
-      "days_since": 5,
+      "days_since": 6,
       "known_yoy": 39.86,
       "rev_window": true,
       "dual_fuse": true
@@ -76,8 +46,38 @@
       "name": "天瀚",
       "sector": "光電業",
       "released": "2026-12-08",
-      "days_since": 1,
+      "days_since": 2,
       "known_yoy": -27.77,
+      "rev_window": true,
+      "dual_fuse": false
+    },
+    {
+      "ticker": "3653",
+      "name": "健策",
+      "sector": "電子零組件業",
+      "released": "2026-12-09",
+      "days_since": 1,
+      "known_yoy": 80.68,
+      "rev_window": true,
+      "dual_fuse": true
+    },
+    {
+      "ticker": "3691",
+      "name": "碩禾",
+      "sector": "光電業",
+      "released": "2026-12-09",
+      "days_since": 1,
+      "known_yoy": 59.21,
+      "rev_window": true,
+      "dual_fuse": true
+    },
+    {
+      "ticker": "9103",
+      "name": "",
+      "sector": "",
+      "released": "2026-12-09",
+      "days_since": 1,
+      "known_yoy": null,
       "rev_window": true,
       "dual_fuse": false
     }
