@@ -1,0 +1,156 @@
+{
+  "strategy_version": "momentum_continuation_v1_20260625",
+  "config": {
+    "start_date": "2024-01-01",
+    "end_date": null,
+    "max_signals_per_day": 10,
+    "friction": 0.004,
+    "hold_days": [
+      1,
+      2,
+      3,
+      5,
+      10,
+      20
+    ],
+    "asof": "20261211"
+  },
+  "rows": 1407054,
+  "setup_count": 6654,
+  "filled_count": 5769,
+  "missed_gap_up_count": 562,
+  "summary": [
+    {
+      "hold_days": 1,
+      "n": 5769,
+      "mean_return": -0.00876014983788841,
+      "median_return": -0.012196721311475419,
+      "win_rate": 0.3480672560235743,
+      "p25": -0.0334943820224719,
+      "p75": 0.010285714285714235
+    },
+    {
+      "hold_days": 2,
+      "n": 5762,
+      "mean_return": -0.008234642279861114,
+      "median_return": -0.015162494303941672,
+      "win_rate": 0.37782020131898647,
+      "p25": -0.046127439384979346,
+      "p75": 0.020309956560796486
+    },
+    {
+      "hold_days": 3,
+      "n": 5754,
+      "mean_return": -0.007684453861350036,
+      "median_return": -0.018093535572408777,
+      "win_rate": 0.3830378866875217,
+      "p25": -0.056096463585434214,
+      "p75": 0.02856704980842895
+    },
+    {
+      "hold_days": 5,
+      "n": 5742,
+      "mean_return": -0.00560388840060287,
+      "median_return": -0.020826025969346348,
+      "win_rate": 0.39724834552420757,
+      "p25": -0.07106056387051873,
+      "p75": 0.03955731944209112
+    },
+    {
+      "hold_days": 10,
+      "n": 5718,
+      "mean_return": -0.002083797895369256,
+      "median_return": -0.024288629987626594,
+      "win_rate": 0.4092339979013641,
+      "p25": -0.09580675187552098,
+      "p75": 0.06273768939393931
+    },
+    {
+      "hold_days": 20,
+      "n": 5684,
+      "mean_return": 0.005181685812134537,
+      "median_return": -0.03745103256207183,
+      "win_rate": 0.41097818437719913,
+      "p25": -0.13034715391674712,
+      "p75": 0.09406919631148836
+    }
+  ],
+  "latest_setups": [
+    {
+      "Date": "2026-12-10",
+      "ticker": "6140",
+      "name": "訊達",
+      "sector": "資訊服務業",
+      "Close": 39.95,
+      "momentum_score": 0.684574,
+      "momentum_setup_age_days": 0.0,
+      "momentum_entry_low": 38.5861,
+      "momentum_entry_limit": 39.95,
+      "momentum_entry_high": 40.54925,
+      "price_vs_ma5": 0.0301701908,
+      "price_vs_ma20": 0.1805555556,
+      "price_vs_ma60": 0.5600898174,
+      "volume_ratio_20d": 1.3394648533,
+      "RSI_14": 63.158507305,
+      "MACDh_12_26_9": 0.4289964037,
+      "missed_gap_up": false
+    },
+    {
+      "Date": "2026-12-10",
+      "ticker": "4533",
+      "name": "協易機",
+      "sector": "電機機械",
+      "Close": 33.1,
+      "momentum_score": 0.593069,
+      "momentum_setup_age_days": 0.0,
+      "momentum_entry_low": 31.9415,
+      "momentum_entry_limit": 33.1,
+      "momentum_entry_high": 33.5965,
+      "price_vs_ma5": 0.0379429288,
+      "price_vs_ma20": 0.1332705641,
+      "price_vs_ma60": 0.1973878555,
+      "volume_ratio_20d": 1.8247047355,
+      "RSI_14": 58.2155350212,
+      "MACDh_12_26_9": 0.4855538546,
+      "missed_gap_up": false
+    },
+    {
+      "Date": "2026-12-10",
+      "ticker": "2597",
+      "name": "潤弘",
+      "sector": "建材營造業",
+      "Close": 207.5,
+      "momentum_score": 0.563595,
+      "momentum_setup_age_days": 0.0,
+      "momentum_entry_low": 200.2375,
+      "momentum_entry_limit": 207.5,
+      "momentum_entry_high": 210.6125,
+      "price_vs_ma5": 0.0349127182,
+      "price_vs_ma20": 0.0925365276,
+      "price_vs_ma60": 0.1872973488,
+      "volume_ratio_20d": 0.9313447306,
+      "RSI_14": 75.64558985,
+      "MACDh_12_26_9": 0.977942486,
+      "missed_gap_up": false
+    },
+    {
+      "Date": "2026-12-10",
+      "ticker": "6150",
+      "name": "撼訊",
+      "sector": "電腦及週邊設備業",
+      "Close": 85.2,
+      "momentum_score": 0.551245,
+      "momentum_setup_age_days": 0.0,
+      "momentum_entry_low": 82.218,
+      "momentum_entry_limit": 85.2,
+      "momentum_entry_high": 86.478,
+      "price_vs_ma5": 0.0387710315,
+      "price_vs_ma20": 0.1296738266,
+      "price_vs_ma60": 0.2229665072,
+      "volume_ratio_20d": 0.962605674,
+      "RSI_14": 58.9032054997,
+      "MACDh_12_26_9": 0.951521653,
+      "missed_gap_up": false
+    }
+  ]
+}
