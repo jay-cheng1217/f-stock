@@ -170,3 +170,5 @@ rere selects **top-down (theme first), then bottom-up (support setup within the 
 ## 主力成本 (auto-fetch blocked — read manually)
 
 rere enters near/above the **main-force cost basis** (from ChipK 籌碼日報). That data (分點/主力成本) is BLOCKED for auto-fetch (see Known Data Gaps) and will stay manual (PM declined a paid source on 2026-10-14). Read 籌碼日報 買均價 + 籌碼集中 on the `ChipK_Phone` emulator (or from a user screenshot) and state the 統計天數 used; the cost changes with the window. Compare 主力買賣超 with 外資 first: when they move together it adds nothing to the 外資 data we already have.
+
+**Use ChipK in rere's order (PM 2026-12-13): screen the market ourselves, do not ask the user for tickers.** Washout pool → 大戶 page health check on the App's newest week (two weeks of 大戶 up and 散戶 down; the local TDCC file can be a week behind and reversed in 2026-12) → 主力成本 / single-branch concentration → conditional levels. The 大戶 threshold differs per stock in the App, so never compare 大戶 % across stocks. Output is an observation list, not an entry list. Full playbook and first run: `docs/rere_strategy.md`「rere 怎麼用籌碼K」.
