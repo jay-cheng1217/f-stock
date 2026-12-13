@@ -1,5 +1,11 @@
 # AB-live-universe-exclusion — 2026-10-12
 
+> **更正（2026-12-13）**：〔推論，與 #41 季報 A/B 用同一支計分程式，沒找到當時的執行紀錄〕計分函式 `ab_live_universe_exclusion._score` 當時沒有指定 Champion pin，
+> `predict_all` 會自動載入當天最新的每週重訓檔，第二階段排序模型也沒有載入。所以本報告裡標示「Champion V2」「正式模型」的
+> `pred_return_20d` 與建議分類數字，不能當成正式 Champion 的影響；`up_prob` 來自第一階段模型，不受影響。
+> 「Top30 無變動」也不能當證據：當時的 Top30 會先套籌碼動能進場過濾，正式資料常只剩 0～3 檔。
+> 資料本身的對帳與更正不受影響。程式已修（`1e5b5fd8`），本報告未重跑。
+
 固定快照 A/B(PM 2026-10-12 核可「做吧」):同一批逐檔最新列只建一次(資料日 2026-10-08,1,034 列),
 三種股票池各自做與 `build_latest_snapshot` 相同的截面後處理,用同一組正式模型評分,以 ticker/date 對齊。
 腳本 `scripts/ab_live_universe_exclusion.py`;明細 `ab_live_universe_exclusion_20261012.json`。

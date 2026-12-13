@@ -86,7 +86,7 @@
 - 絕對不可「先射箭再畫靶」:不可為了讓文字與模型結論一致,把利空事實包裝成利多。
 - 規則 1-14(本業虧損與轉機、估值虛胖與豁免、低基期、流動性 500 張、暴跌 40%、極端預測 30%、ATR 天花板、乖離分層、
   產業上限 20%、停損 −10%、籌碼頂部背離兩級)改任何一條前必讀全文,並跑回測或固定快照 A/B。
-- 正式推論只用 `scripts/model_pin_registry.py` 驗證的 Champion pins;裸 `ml/predict.py` 有最新檔 fallback,不能當正式推論;
+- 正式推論只用 `scripts/model_pin_registry.py` 驗證的 Champion pins;裸 `ml/predict.py` 有最新檔 fallback,不能當正式推論;研究 A/B 評分一律經 `ab_live_universe_exclusion.use_champion_pins()` 並核對 V2 與 Top30(見 `docs/AGENT_LESSONS.md`);
   正式推論、Web 解釋與儀表板要核對實際模型、來源快照與產物憑證,不能只看日期或檔名。
 
 ## Open Tickets (Codex 執行中)

@@ -1,5 +1,11 @@
 # AB-revenue-history-backfill(#37)報告 — 2026-10-17
 
+> **更正（2026-12-13）**：〔推論，與 #41 季報 A/B 用同一支計分程式，沒找到當時的執行紀錄〕計分函式 `ab_live_universe_exclusion._score` 當時沒有指定 Champion pin，
+> `predict_all` 會自動載入當天最新的每週重訓檔，第二階段排序模型也沒有載入。所以本報告裡標示「Champion V2」「正式模型」的
+> `pred_return_20d` 與建議分類數字，不能當成正式 Champion 的影響；`up_prob` 來自第一階段模型，不受影響。
+> 「Top30 無變動」也不能當證據：當時的 Top30 會先套籌碼動能進場過濾，正式資料常只剩 0～3 檔。
+> 資料本身的對帳與更正不受影響。程式已修（`1e5b5fd8`），本報告未重跑。
+
 PM 裁示「B+C 都做,報告給我再決定」。本報告只涵蓋**暫存**結果;正式 `月營收/` 尚未寫入,C 程式修正在分支 `fix/revenue-refresh`(582247ef)未合併。
 原始數據:`ab_revenue_history_backfill_correct_20261017.json`;方法鎖定見 `docs/STRATEGY_overview.md` #37。
 
