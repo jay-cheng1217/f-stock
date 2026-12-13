@@ -34,7 +34,10 @@ CASES = [("8096", "擎亞", "2026-06-30", 155.5, None), ("3227", "原相", "2026
          ("8150", "南茂", "2026-07-02", 103.8, None), ("1815", "富喬(試單)", "2026-07-03", 100.0, None),
          ("8150", "南茂(跌停撿)", "2026-07-14", 104.0, "2026-07-16"), ("1303", "南亞", "2026-08-26", 190.0, None),
          ("6278", "台表科(第一次)", "2026-09-23", 203.0, "2026-10-13"), ("6532", "瑞耘(存股加碼)", "2026-10-16", 121.2, None),
-         ("6456", "業成", "2026-10-23", 94.3, "2026-11-13"), ("6278", "台表科(第二次)", "2026-11-23", 156.5, "2026-12-10")]
+         ("6456", "業成", "2026-10-27", 94.3, "2026-11-13"), ("6278", "台表科(第二次)", "2026-11-23", 156.5, "2026-12-10")]
+# 部位金額(萬元)=張數×成本,張數出自 docs/rere_strategy.md;7/14 南茂張數不明,不列入加權
+AMOUNTS = {"擎亞": 358, "原相": 2840, "南茂": 830, "富喬(試單)": 50, "南亞": 920, "台表科(第一次)": 7440, "瑞耘(存股加碼)": 423,
+           "業成": 4904, "台表科(第二次)": 5790}
 
 
 def market() -> pd.DataFrame:
@@ -224,8 +227,13 @@ def cases() -> None:
             row[label] = {"該股": round(r[tk], 1), "池中位": round(r.median(), 1), "百分位": round((r < r[tk]).mean() * 100), "加權": round((idx[stop] / idx[start] - 1) * 100, 1)}
         rows.append(row)
         print(json.dumps(row, ensure_ascii=False, default=float))
+    q = pd.DataFrame([{"n": r["股票"], "amt": AMOUNTS.get(r["股票"]), "r": r["10根"]["該股"], "pool": r["10根"]["池中位"]} for r in rows]).dropna()
+    wavg = lambda x, c="r": float(np.average(x[c], weights=x["amt"]))  # noqa: E731
+    summary = {"筆數": len(q), "10根等權": float(q["r"].mean()), "10根金額加權": wavg(q), "流動池金額加權": wavg(q, "pool"),
+               "拿掉台表科第一次": wavg(q[q["n"] != "台表科(第一次)"]), "兩次台表科都拿掉": wavg(q[~q["n"].str.contains("台表科")])}
+    print(json.dumps(summary, ensure_ascii=False))
     doc = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
-    OUT.write_text(json.dumps(doc | {"cases": rows}, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    OUT.write_text(json.dumps(doc | {"cases": rows, "cases_weighted": summary}, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
 
 
 def selftest() -> None:
