@@ -147,7 +147,12 @@ Layer 3: API/ML    app.py (FastAPI) + ml/ (LightGBM 預測)
   「非交易日」回的都是 `stat=OK` 加空陣列，所以只問官方行情快取裡有的交易日，空資料日用 `--recheck-empty` 複查；
   寫入快取前驗「明細股數加總＝總計列」（金額因外幣 ETF 換匯後才加總，對不上是正常的，不驗）。
   上櫃只有當年度 openapi `tpex_daily_trade_block_day`，以**名稱**為鍵（沒有代號）。
-- 目前系統沒有任何地方扣除鉅額；要不要處理、怎麼處理，由事前登記回測決定（進行中）。
+- 目前系統沒有任何地方扣除鉅額。2026-12-13 兩張事前登記回測結案（#47 `docs/RESEARCH_block_trade_volume_20261213.md`、
+  #48 `docs/RESEARCH_liquidity_median_floor_20261213.md`）：只有**流動性閘**受影響到值得處理（每年約 50 張卡靠鉅額過關）；
+  量比門檻與模型輸入不動。建議主 lane 加「20 日成交量中位數 ≥ 250 張」，**未上線，等 PM 決定**。
+- **已知模型性質**：V2 Champion 的 `inst_accumulation` 全市場常只有 0～3 檔不為 0，經當日 z 分數後，多一檔觸發就會讓**所有股票**的
+  `pred_return_20d` 一起位移（2026-10-30 實測 +1.56pp、Top30 換掉 6 檔、推薦改變 362 列）。看到整批預測隔天一起跳動時先查這一欄；
+  證據見 #47 文件 10c。
 
 ## 開發工具：CodeGraph（程式碼圖譜 MCP，2026-11-05 安裝）
 - 來源 `colbymchenry/codegraph`（repo 本機備份於 `F:\codegraph`），CLI 裝在
