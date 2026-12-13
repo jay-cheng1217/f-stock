@@ -28,6 +28,7 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import subprocess
 import sys
 import time
@@ -606,16 +607,17 @@ def stage_returns() -> None:
 
 
 # ---------------------------------------------------------------- 模型
-def stage_model() -> None:
-    """D 段:同一份截到 as-of 的日K、同一組正式模型,只把成交量(與它的 5/20 日均量欄)換成扣除鉅額後的值。"""
+def _model_one(as_of: str) -> dict:
+    """同一份截到 as-of 的日K、同一組正式模型(Champion pin),只把成交量(與它的 5/20 日均量欄)換成扣除鉅額後的值。"""
     import ml.dataset as ds
     import ml.predict as predict
-    from scripts.ab_live_universe_exclusion import _postprocess, _score
+    from scripts.ab_live_universe_exclusion import _postprocess, _score, use_champion_pins
 
+    models = use_champion_pins()
     blocks = load_blocks()
     root, original = Path(ds.DAILY_K_DIR).resolve(), pd.read_csv
 
-    def reader(as_of: str, subtract: bool):
+    def reader(subtract: bool):
         def read(path, *a, **k):
             df = original(path, *a, **k)
             if not isinstance(path, (str, Path)) or Path(path).resolve().parent != root or "Volume" not in df.columns:
@@ -631,11 +633,17 @@ def stage_model() -> None:
             return df
         return read
 
-    twii, tickers, out = ds._load_twii(), ds._list_daily_tickers(), {}
-    for as_of in MODEL_DATES:
-        t0, a_rows, b_rows = time.time(), {}, {}
+    def differs(x: pd.Series, y: pd.Series) -> pd.Series:
+        x, y = pd.to_numeric(x, errors="coerce"), pd.to_numeric(y, errors="coerce")
+        return ~((x.isna() & y.isna()) | ((x - y).abs() <= 1e-6 * x.abs().clip(lower=1.0)))
+
+    t0, cache = time.time(), CACHE / f"model_rows_{as_of}.pkl"
+    if cache.exists():
+        a_rows, b_rows = pd.read_pickle(cache)
+    else:
+        twii, tickers, a_rows, b_rows = ds._load_twii(), ds._list_daily_tickers(), {}, {}
         for subtract, rows, names in ((False, a_rows, tickers), (True, b_rows, [t for t in tickers if t in blocks])):
-            pd.read_csv = reader(as_of, subtract)
+            pd.read_csv = reader(subtract)
             try:
                 for tk in names:
                     df = ds.load_single_stock(tk, twii_df=twii, eligibility_mode="latest")
@@ -643,34 +651,68 @@ def stage_model() -> None:
                         rows[tk] = df.iloc[[-1]].copy()
             finally:
                 pd.read_csv = original
-        merged = {tk: (b_rows.get(tk) if tk in blocks else r) for tk, r in a_rows.items()}
-        dropped = sorted(tk for tk, r in merged.items() if r is None)
-        merged = {tk: r for tk, r in merged.items() if r is not None}
-        changed_cols: dict[str, int] = {}
-        for tk in set(a_rows) & set(b_rows):
-            x, y = a_rows[tk].iloc[0], b_rows[tk].iloc[0]
-            for c in a_rows[tk].columns:
-                u, w = pd.to_numeric(pd.Series([x[c], y[c]]), errors="coerce")
-                if not ((pd.isna(u) and pd.isna(w)) or (pd.notna(u) and pd.notna(w) and abs(u - w) <= 1e-6 * max(1.0, abs(u)))):
-                    changed_cols[c] = changed_cols.get(c, 0) + 1
-        pa, pb = _score(_postprocess(list(a_rows.values()))), _score(_postprocess(list(merged.values())))
-        m = pa.merge(pb, on="ticker", suffixes=("_a", "_b"))
-        dp = (m["pred_return_20d_b"] - m["pred_return_20d_a"]).abs() * 100
-        ta, tb = (predict.apply_sector_cap(x, top_n=30)["ticker"].tolist() for x in (pa, pb))
-        rec = m[m["recommendation_a"] != m["recommendation_b"]]
-        res = {"rows_a": len(pa), "rows_b": len(pb), "dropped_from_universe": dropped, "stocks_with_changed_features": sum(
-                   1 for tk in set(a_rows) & set(b_rows) if not a_rows[tk].reset_index(drop=True).equals(b_rows[tk].reset_index(drop=True))),
-               "pred20_max_abs_pp": float(dp.max()), "pred20_mean_abs_pp": float(dp.mean()), "pred20_rows_gt_0p5pp": int((dp > 0.5).sum()),
-               "top30_out": [t for t in ta if t not in tb], "top30_in": [t for t in tb if t not in ta],
-               "recommendation_changes": rec[["ticker", "recommendation_a", "recommendation_b"]].values.tolist(),
-               "changed_feature_columns": dict(sorted(changed_cols.items(), key=lambda kv: -kv[1]))}
-        prod = REPO / "ml" / "models" / f"predictions_{as_of}.csv"
-        if prod.exists():
-            j = pa.merge(original(prod, dtype={"ticker": str}), on="ticker", suffixes=("", "_prod"))
-            res["baseline_vs_production_max_abs_pp"] = float((j["pred_return_20d"] - j["pred_return_20d_prod"]).abs().max() * 100)
-        out[as_of] = res
-        print(f"[{as_of}] {time.time() - t0:.0f}s " + json.dumps({k: v for k, v in res.items() if k != "changed_feature_columns"},
-                                                                 ensure_ascii=False, default=str), flush=True)
+        pd.to_pickle((a_rows, b_rows), cache)
+    merged = {tk: (b_rows.get(tk) if tk in blocks else r) for tk, r in a_rows.items()}
+    dropped = sorted(tk for tk, r in merged.items() if r is None)
+    merged = {tk: r for tk, r in merged.items() if r is not None}
+    both = sorted(set(a_rows) & set(b_rows))
+    ra, rb = (pd.concat([x[tk] for tk in both], ignore_index=True) for x in (a_rows, b_rows))
+    raw_diff = {c: n for c in ra.columns if c != "ticker" and (n := int(differs(ra[c], rb[c]).sum()))}
+    sa, sb = _postprocess(list(a_rows.values())), _postprocess(list(merged.values()))
+    pa, pb = _score(sa), _score(sb)
+    # 沒有鉅額的股票,只可能經由截面特徵(百分位、產業、體制、z-score)受影響
+    clean = sa.merge(sb, on="ticker", suffixes=("_a", "_b"))
+    clean = clean[~clean["ticker"].astype(str).isin(blocks)]
+    spill = {c: n for c in sa.columns if c != "ticker" and f"{c}_b" in clean.columns and (n := int(differs(clean[f"{c}_a"], clean[f"{c}_b"]).sum()))}
+    m = pa.merge(pb, on="ticker", suffixes=("_a", "_b"))
+    dp = (m["pred_return_20d_b"] - m["pred_return_20d_a"]).abs() * 100
+    de = (m["prob_edge_b"] - m["prob_edge_a"]).abs() * 100
+
+    def top30(x: pd.DataFrame, entry_filter: bool) -> list[str]:
+        """entry_filter=False:只套產業上限的前 30 名(判決用);True:再套籌碼動能進場過濾,正式資料常只剩 0~3 檔,只描述。"""
+        os.environ[predict.VALIDATED_CHIP_MOMENTUM_GATE_ENV] = "1" if entry_filter else "0"
+        try:
+            return predict.apply_sector_cap(x, top_n=30)["ticker"].astype(str).tolist()
+        finally:
+            os.environ.pop(predict.VALIDATED_CHIP_MOMENTUM_GATE_ENV, None)
+
+    ta, tb, ga, gb = top30(pa, False), top30(pb, False), top30(pa, True), top30(pb, True)
+    rec = m[m["recommendation_a"] != m["recommendation_b"]]
+    res = {"models": models, "rows_a": len(pa), "rows_b": len(pb), "dropped_from_universe": dropped,
+           "stocks_with_changed_features": int(sum(differs(ra[c], rb[c]).astype(int) for c in raw_diff).gt(0).sum()) if raw_diff else 0,
+           "pred20_max_abs_pp": float(dp.max()), "pred20_mean_abs_pp": float(dp.mean()), "pred20_rows_changed": int((dp > 1e-6).sum()),
+           "pred20_rows_gt_0p5pp": int((dp > 0.5).sum()), "prob_edge_max_abs_pp": float(de.max()), "prob_edge_rows_changed": int((de > 1e-6).sum()),
+           "top30_size": len(ta), "filtered_a": ga, "filtered_b": gb, "top30_out": [t for t in ta if t not in tb], "top30_in": [t for t in tb if t not in ta],
+           "recommendation_changed_rows": len(rec), "recommendation_changed_without_block": int((~rec["ticker"].isin(blocks)).sum()),
+           "recommendation_changes": rec[["ticker", "recommendation_a", "recommendation_b"]].values.tolist(),
+           "changed_feature_columns": dict(sorted(raw_diff.items(), key=lambda kv: -kv[1])),
+           "spillover_feature_columns": dict(sorted(spill.items(), key=lambda kv: -kv[1]))}
+    prod = REPO / "ml" / "models" / f"predictions_{as_of}.csv"
+    if prod.exists():
+        q = original(prod, dtype={"ticker": str})
+        j = pa.merge(q, on="ticker", suffixes=("", "_prod"))
+        gap = (j["pred_return_20d"] - j["pred_return_20d_prod"]).abs() * 100
+        tq = top30(q, False)
+        res["baseline_vs_production"] = {"rows": len(j), "median_abs_pp": float(gap.median()), "max_abs_pp": float(gap.max()),
+                                         "corr": float(j["pred_return_20d"].corr(j["pred_return_20d_prod"])),
+                                         "up_prob_max_abs_pp": float((j["up_prob"] - j["up_prob_prod"]).abs().max() * 100),
+                                         "top30_overlap": len(set(ta) & set(tq)), "top30_production": len(tq)}
+    pd.to_pickle((pa, pb, sa, sb), CACHE / f"model_pred_{as_of}.pkl")
+    print(f"[{as_of}] {time.time() - t0:.0f}s " + json.dumps({k: v for k, v in res.items() if k not in (
+        "changed_feature_columns", "recommendation_changes")}, ensure_ascii=False, default=str), flush=True)
+    return res
+
+
+def stage_model() -> None:
+    from concurrent.futures import ProcessPoolExecutor
+
+    with ProcessPoolExecutor(max_workers=len(MODEL_DATES)) as pool:
+        out = dict(zip(MODEL_DATES, pool.map(_model_one, MODEL_DATES)))
+    last = out[MODEL_DATES[-1]]["baseline_vs_production"]
+    if last["corr"] < 0.999 or last["median_abs_pp"] > 0.05:
+        raise SystemExit(f"最近一天的基準與正式預測對不上,結果不可用:{last}")
+    if min(v["top30_size"] for v in out.values()) < 25:
+        raise SystemExit("Top30 名單不滿 25 檔,換掉幾檔沒有意義:" + str({k: v["top30_size"] for k, v in out.items()}))
     avg = float(np.mean([len(v["top30_out"]) for v in out.values()]))
     save("D_model", {"dates": out, "top30_replaced_per_day": avg, "candidate_for_retrain_experiment": avg >= MODEL_TOP30_CHANGE_MIN})
     print(f"平均每日 Top30 換掉 {avg:.2f} 檔(門檻 >= {MODEL_TOP30_CHANGE_MIN})")

@@ -30,6 +30,7 @@ sys.path.insert(0, str(BASE))
 
 import ml.dataset as ds  # noqa: E402
 import ml.predict as predict  # noqa: E402
+from scripts.model_pin_registry import champion_defaults  # noqa: E402
 
 
 def _terminated(as_of: date) -> set[str]:
@@ -60,7 +61,20 @@ def _postprocess(rows: list[pd.DataFrame]) -> pd.DataFrame:
     return snapshot
 
 
+def use_champion_pins() -> dict[str, str]:
+    """指定正式 Champion 模型(排程也是用環境變數指定);沒指定時 predict 會退回最新的每週重訓檔,比較結果就不是正式模型的。"""
+    defaults = champion_defaults()
+    for key in ("V2_MODEL_META", "TWO_STAGE_RANKER_ENABLED", "TWO_STAGE_RANKER_META"):
+        os.environ[key] = defaults[key]
+    paths = predict._prediction_model_paths("production", None)
+    for role, key in (("v2", "V2_MODEL_META"), ("ranker", "TWO_STAGE_RANKER_META")):
+        if role not in paths or Path(paths[role]["meta_path"]).resolve() != Path(defaults[key]).resolve():
+            raise RuntimeError(f"載入的 {role} 模型不是 Champion pin:{paths.get(role)}")
+    return {role: Path(v["model_path"]).name for role, v in paths.items()}
+
+
 def _score(snapshot: pd.DataFrame) -> pd.DataFrame:
+    use_champion_pins()
     original = predict.build_latest_snapshot
     predict.build_latest_snapshot = lambda verbose=False: snapshot.copy()
     try:
