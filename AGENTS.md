@@ -76,6 +76,7 @@
 - 合併一律 `bash scripts/merge_branch.sh <分支> <工作目錄> [--not-before YYYYMMDDHHMM]`(preflight、完整測試、憑證影響、改到匯入程式時跑匯入預演、推送、清理)。
 - 在 live worktree 做 checkout/merge/reset/rebase 之後立即重跑 Phase-2;不可用還原 mtime 的方式修憑證。
 - 允許失敗的測試只有登記在 `tests/gate_known_failures.txt` 與 `tests/gate_worktree_env_failures.txt` 的;新增一列要寫日期與原因。
+- main 上還沒推的 commit 會在隔天早上隨每日產物一起推上 origin;還不想公開的內容留在 worktree 分支。
 - 測試不可碰正式環境(`tests/conftest.py` 擋真實 HTTP 與正式 log);需要連線的測試標 `@pytest.mark.allow_network`;會經過 `smart_update_auto.LOGGER` 的新測試先換空日誌。
 - 4 月~9/30 的完整歷史在本地 tag `archive/main-full-history-20260930`(含大檔,不可推遠端);>100MB 產物不入版控。
   (事故經過見 `docs/AGENT_LESSONS.md`「Git、合併與測試」)

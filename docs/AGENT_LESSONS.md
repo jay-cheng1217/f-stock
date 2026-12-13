@@ -188,6 +188,9 @@
   「Canonical snapshot lineage rejected」。這是預覽工具造成的,不是正式憑證失效:先在主工作目錄直接呼叫 `_verified_snapshot()` 確認;
   預覽時先從主工作目錄匯入 `ml.snapshot_lineage`,載入分支模組後再把 worktree 移出 `sys.path`。
   另:舊日預測檔的憑證對現行來源必然失效,過去交易日的處置名單也無法重建(complete=False、0 檔),重算歷史名單只能當近似。
+- **main 上的本地 commit 隔天早上就會公開(2026-12-08 查到)**:Phase-2 收尾的 `exec_commit_daily_products` 與
+  `scripts/run_kol_tracker_daily.py` 都會 `git push`,main 上所有還沒推的 commit 會一起推到 origin——12/07 晚上的兩個本地 commit
+  就在 12/08 07:32 這樣推了出去。還不想公開的內容留在 worktree 分支;回報「尚未推送」時要註明隔天早上會自動推出去。
 
 ## 策略背景(原 AGENTS.md「Strategy Background」第一條)
 
@@ -221,3 +224,11 @@
   伺服器沒回應不拆批。實跑 18 則積壓全數清空(mentions 1576→1609)。
 - 通則:確定性模型上的原樣重試不是重試;批次處理要讓單筆壞資料只影響自己;每天重複的 FAIL 行要追到根因,
   不可因「後面批次有成功」就當作雜訊。
+
+### 查「有沒有出現過」要先做正向對照(2026-12-13 更正)
+
+- 事故:12/03 回報「6278 從未進任何 entry_list,正確迴避」是錯的——它在 11/02 以 rere 蹲點型 v2 小倉進過名單,帳本 250.5 進場,12/11 為 −32.7%。
+- 根因:當時逐檔掃 `logs/entry_list_*.json`,用 `row.ticker` 比對;名單的代號欄位其實叫 `stock`(內容「6278 台表科」),沒有 `ticker`,
+  查任何股票都是 0 筆,而程式把 0 筆印成「從未進」。
+- 通則:查詢結果是 0 筆時,先拿一檔確定存在的股票跑同一個查詢(正向對照),對照組也是 0 筆就是查詢寫錯;
+  「進過名單嗎」要同時查名單檔與 `ml/reports/rere_lane_ledger.csv`。
