@@ -2,7 +2,7 @@
 """回測票 #50 BT-conservative-rere:淺洗盤+散戶退場+分批停利+集保轉弱出場,合起來能不能保守地賺錢?(唯讀研究)
 
 登記文件:docs/RESEARCH_conservative_rere_20261214.md(判準寫死,文件未提交時拒絕算報酬)。
-用法:python -X utf8 scripts/backtest_conservative_rere.py selftest|run
+用法:python -X utf8 scripts/backtest_conservative_rere.py selftest|run|posthoc(posthoc=看到結果後才做的說明,不影響判決)
 """
 from __future__ import annotations
 
@@ -264,6 +264,49 @@ def run() -> None:
     print(pd.DataFrame({k: {q: w for q, w in v["curve"].items() if q != "yearly"} | v["curve"]["yearly"] for k, v in (res["arms"] | {"大盤含息": {"curve": res["market"]}}).items()}).T.astype(float).round(2).to_string())
 
 
+def posthoc() -> None:
+    """登記後的說明性分析:五個選股日平均、同曝險大盤、集保出場安慰劑。"""
+    require_registration()
+    d, series, cal = build()
+    n, out = len(cal), {}
+    weeks = {k: [int(i) for i in cal.index[(cal["nth"] == k) & (cal["date"] >= START)] if i + 1 < n] for k in range(5)}
+    s0 = weeks[0][0] + 1
+    dates, runs = cal["date"][s0:], {}
+    for name in ("S2 +散戶退場", "S3 +分批停利", "C 保守版"):
+        curves, trades = [], []
+        for k in range(5):
+            tr = run_arm(d, series, n, ARMS[name], nth=k)
+            runs[name, k] = tr
+            curves.append(equity(tr, n, weeks[k], TOP_N)[0])
+            trades += tr
+        v = np.mean(curves, axis=0)[s0:]
+        out[f"五個選股日平均 {name}"] = {"curve": curve_stats(v, dates), "trade": trade_stats(trades)}
+    used = np.zeros(n)
+    for t in runs["C 保守版", 0]:
+        used[t["e"]:t["exit"] + 1] += 1 / (SLEEVES * TOP_N)
+    daily = cal["tr"].pct_change().fillna(0).to_numpy()[s0:]
+    daily[0] = 0.0
+    for label, w in (("大盤55%+現金45%", used[s0:].mean()), ("大盤50%+現金50%", 0.5)):
+        out[label] = {"weight": float(w), "curve": curve_stats(np.cumprod(1 + daily * w), dates)}
+    done = [t for t in runs["C 保守版", 0] if t["full"]]
+    held = np.array([t["days"] for t in done if t["why"] == "集保轉弱"])
+    base, rng, sims = [t for t in runs["S3 +分批停利", 0] if t["full"]], np.random.default_rng(1), []
+    sig = {(a.tk, a.i): a.signal_px for a in d.itertuples()}
+    for _ in range(200):
+        x = []
+        for t in base:
+            weak = np.zeros(HOLD + 1, bool)
+            if rng.random() < len(held) / len(done) * 1.08:      # 1.08:部分會先被其他出場截走,補到相同出場比例
+                weak[rng.choice(held)] = True
+            x.append((simulate(series[t["tk"]][0][t["e"]:t["e"] + HOLD + 1], sig[t["tk"], t["i"]] * (1 - STOP), weak, True, True, True)[0][-1] - 1) * 100)
+        x = np.array(x)
+        sims.append((x.mean(), np.median(x), (x > 0).mean() * 100, (x <= -20).mean() * 100))
+    out["隨機提早出場(安慰劑中位)"] = dict(zip(("mean", "median", "win", "loss20"), np.median(sims, axis=0).tolist()))
+    doc = json.loads(OUT.read_text(encoding="utf-8"))
+    OUT.write_text(json.dumps(doc | {"posthoc": out}, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    print(json.dumps(out, ensure_ascii=False, default=lambda o: round(float(o), 2)))
+
+
 def selftest() -> None:
     # 分批停利引擎要和 #19 的 simulate 逐筆相同(扣回成本後)
     src = (REPO / "scripts" / "backtest_rere_scale_out.py").read_text(encoding="utf-8")
@@ -300,5 +343,5 @@ def selftest() -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["selftest", "run"])
-    {"selftest": selftest, "run": run}[ap.parse_args().stage]()
+    ap.add_argument("stage", choices=["selftest", "run", "posthoc"])
+    {"selftest": selftest, "run": run, "posthoc": posthoc}[ap.parse_args().stage]()
