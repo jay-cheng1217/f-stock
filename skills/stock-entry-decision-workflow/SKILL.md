@@ -144,7 +144,7 @@ The discretionary short-swing entry layer is NOT the Champion auto-gate. Read:
 ## Known Data Gaps (do NOT re-investigate)
 
 - **ChipK desktop automation is retired** — do not ask for desktop refresh/reopen, and do not use stale desktop archives as an automated gate.
-- **分點 / 短沖 (broker-branch) auto-fetch is BLOCKED** — the CMoney ChipK app API returns header-only, no rows; params never reverse-engineered. Full diagnosis in `docs/RESEARCH_chipk_broker_top_fetch.md`. **PM decision 2026-10-14: no paid broker-branch source (FinMind Sponsor declined); do not re-propose buying one unless the PM reopens it.** For 分點/短沖 vetoes (e.g. "Top buyers are all 短沖主力 → caution"), **ask the user for a mobile ChipK screenshot**.
+- **分點 / 短沖 (broker-branch) auto-fetch is BLOCKED** — the CMoney ChipK app API returns header-only, no rows; params never reverse-engineered. Full diagnosis in `docs/RESEARCH_chipk_broker_top_fetch.md`. **PM decision 2026-10-14: no paid broker-branch source (FinMind Sponsor declined); do not re-propose buying one unless the PM reopens it.** For 分點/短沖 vetoes (e.g. "Top buyers are all 短沖主力 → caution"), read the mobile ChipK app on the local `ChipK_Phone` emulator (PM's paid login; view-only, per-ticker, no batch capture or scheduling), or **ask the user for a mobile ChipK screenshot** when it is not running. How-to, page map and reading caveats: `docs/RESEARCH_chipk_broker_top_fetch.md` (2026-12-13 21:27 section). The app's 隔日沖 broker ranking is undefined and lists retail-like branches: do not treat a ranked branch as a 短沖主力 without checking its next-day selling.
 - **News volume line on cards (2026-10-16)** is display-only: #31 found no reliable relation between positive news and rere outcomes; never rank, filter or veto by it.
 - **No live per-stock feed** except `intraday_quote.py`. Daily K (`日K資料/`) is end-of-day only; today's intraday prices/chips are not in the stored data.
 - **Live ChipK screenshots override the model chipk proxy** for the final veto — the proxy can miss fresh distribution (e.g. 映泰 foreign selling 4 days was only visible in the screenshot, not the diagnosis).
@@ -167,6 +167,6 @@ rere selects **top-down (theme first), then bottom-up (support setup within the 
 - Confirm the theme with **fundamentals** (月營收 YoY accelerating, Q 毛利率 holding through the cycle) — quality names that keep margins through a downturn (e.g. 聯電/世界 27-30%) over commodity names that swung to losses (e.g. 力積電 10%, foreign dumping).
 - Keep base positions in the theme's **quality leaders**; avoid the extended/低毛利/外資倒貨 weak links even if the theme is hot.
 
-## 主力成本 (blocked — manual only)
+## 主力成本 (auto-fetch blocked — read manually)
 
-rere enters near/above the **main-force cost basis** (from ChipK 籌碼日報). That data (分點/主力成本) is BLOCKED for auto-fetch (see Known Data Gaps) and will stay manual (PM declined a paid source on 2026-10-14). Ask the user for the ChipK 主力/分點 screenshot and read the 主力 cost + concentration manually.
+rere enters near/above the **main-force cost basis** (from ChipK 籌碼日報). That data (分點/主力成本) is BLOCKED for auto-fetch (see Known Data Gaps) and will stay manual (PM declined a paid source on 2026-10-14). Read 籌碼日報 買均價 + 籌碼集中 on the `ChipK_Phone` emulator (or from a user screenshot) and state the 統計天數 used; the cost changes with the window. Compare 主力買賣超 with 外資 first: when they move together it adds nothing to the 外資 data we already have.
