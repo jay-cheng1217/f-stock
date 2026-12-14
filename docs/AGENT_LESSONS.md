@@ -242,3 +242,29 @@
 - 同時抓到的第二個洞:`apply_sector_cap` 會先套籌碼動能進場過濾,正式資料常只剩 0~3 檔,拿來說「Top30 變動 0」沒有意義。
 - 通則:(1) 研究程式要評分,一律經 `use_champion_pins()`,並把實際載入的模型檔名寫進報告;
   (2) 基準要對**每一個**會用到的輸出(V2 預測、Top30)跟正式檔核對,對不上就停;(3) 「變動 0」要先確認名單不是空的。
+
+### preflight 在夜間排程執行中顯示「pipeline 程序 無」(2026-12-14)
+
+- 事故:21:06 `TW_Stock_Nightly` 的 `smart_update_auto.py --phase 1` 正在執行(PID 46928,19:30:01 起,21:26 結束),
+  `scripts/preflight_check.py` 卻印 `[OK] pipeline 程序 無`。這一項是紅線 1 的依據,`scripts/merge_branch.sh` 也靠它擋合併。
+- 根因:`check_processes()` 只比對 `Win32_Process.CommandLine`。21:23 從使用者桌面(Session 1、一般權限)實測:PID 46928 在 Session 0,
+  `CommandLine`、`ExecutablePath`、`Get-Process` 的 `StartTime` 都是空的,只有 PID、程序名稱與 `Win32_Process.CreationDate` 讀得到;
+  空字串比對不到任何關鍵字,程式就把 0 筆印成「無」。排程啟動的網頁伺服器與 cloudflared 也一樣。
+  該排程的設定是「不論使用者是否登入都執行」(LogonType=Password)、RunLevel=Limited,不是「以最高權限執行」;
+  `TW_Stock_Daily`(早上 Phase-2)設定相同。讀不到的原因推論是跨登入工作階段,沒有進一步驗證。
+- 修法(`tests/test_preflight_processes.py`):保留指令列比對,另外
+  (1) 讀主工作目錄的 `logs/smart_update_auto.lock`、`logs/daily_pipeline.lock`(`scripts/task_lock.acquire_lock` 寫入):
+  PID 仍是 python 程序、啟動時間不晚於 `started_at`(容許 60 秒)→ STOP 並印 PID 與 started_at;
+  PID 不存在、或已被別的程序重用(不是 python,或啟動時間晚於 `started_at`)→ WARN「殘留鎖檔」;讀不出 PID → WARN「無法判斷」;
+  (2) 讀不到指令列的其他 python 程序 → WARN「無法判斷」;占用 8001 埠的那一個是網頁伺服器,只在 OK 行註記,免得每天都 WARN;
+  (3) 查到的程序清單裡沒有 preflight 自己 → 當成查詢失敗(WARN),不當成沒有程序;
+  (4) 從分支工作目錄執行時改讀主工作目錄的 `logs/`(分支的 `logs/` 沒有鎖檔,會是同一種漏判)。
+- 同類問題(只列出,未修,動到正式流程前要另外評估):
+  `scripts/smart_update_auto.py` 的 `_find_dashboard_pids` 第二段用 `CommandLine -like '*app.py*'` 找網頁伺服器,
+  從另一個工作階段呼叫時(`scripts/run_weekly_retrain_guard.py`,排程是 Interactive)找不到,只剩「占用 8000/8001 埠」那一段有效;
+  `scripts/task_lock.acquire_lock` 只看鎖檔 PID 是否存活,不比對程序名稱與啟動時間——程序被強制結束或當機留下鎖檔、
+  PID 又被別的程序占用時,排程會印 `SKIP  another smart update is already running` 並以 rc=0 結束,直到那個程序結束。
+- 驗證的限制:修好時夜間排程剛結束(21:26:06),沒能對著執行中的正式 pipeline 重跑;改用當時仍在 Session 0、指令列讀不到的
+  網頁伺服器 PID,配暫存目錄的假鎖檔實測 STOP / PID 重用 / PID 不存在三種結果。
+- 通則:查「有沒有在跑」時欄位讀不到,答案是「無法判斷」,不是「沒有」;檢查工具要有正向對照(至少查得到自己);
+  以程式自己留下的證據(鎖檔)為主,作業系統回報的指令列為輔。

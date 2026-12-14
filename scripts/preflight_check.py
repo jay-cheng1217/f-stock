@@ -11,15 +11,19 @@ from __future__ import annotations
 
 import glob
 import json
+import os
 import re
 import subprocess
 import sys
 import urllib.request
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import NamedTuple
 
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE))
+
+from scripts.task_lock import _pid_exists, _read_lock  # noqa: E402
 
 results: list[tuple[str, str, str]] = []
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -54,20 +58,111 @@ def check_git() -> None:
         "checkout/merge/reset/rebase 會重寫追蹤檔 mtime → 擊落當日名單憑證(API 503);做了就必須立即重跑 Phase-2")
 
 
-def check_processes() -> None:
+PIPELINE_KEYS = ("smart_update_auto", "twstock", "daily_pipeline", "shadow_dataA", "ingest_all", "run_weekly_retrain")
+PIPELINE_LOCKS = ("smart_update_auto.lock", "daily_pipeline.lock")   # 由 scripts/task_lock.acquire_lock 寫入
+LOCK_CLOCK_SLACK = timedelta(seconds=60)    # 容許系統校時造成的誤差;誤差內寧可當成仍在執行
+
+# 指令列放最後一欄:中文路徑會被主控台編碼弄亂,前面幾欄必須不受影響。
+PROCESS_QUERY = (
+    "$web = @(Get-NetTCPConnection -LocalPort 8001 -State Listen -ErrorAction SilentlyContinue | "
+    "ForEach-Object { $_.OwningProcess }); "
+    "Get-CimInstance Win32_Process -ErrorAction Stop | Where-Object { $_.Name -like 'python*' } | ForEach-Object { "
+    "$created = ''; if ($_.CreationDate) { $created = $_.CreationDate.ToString('s') }; "
+    "@($_.ProcessId, $_.Name, $created, [int]($web -contains $_.ProcessId), ($_.CommandLine -replace '\\s+', ' ')) "
+    "-join [char]9 }")
+
+
+class PyProc(NamedTuple):
+    pid: int
+    name: str
+    created: datetime | None
+    owns_web_port: bool
+    cmdline: str                # 排程以「不論使用者是否登入」執行(Session 0)時,一般程序讀到的是空字串
+
+
+def query_python_processes() -> dict[int, PyProc]:
+    run = subprocess.run(["powershell", "-NoProfile", "-Command", PROCESS_QUERY],
+                         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+    procs = {}
+    for line in run.stdout.split("\n"):
+        fields = line.rstrip("\r").split("\t", 4)
+        if len(fields) == 5 and fields[0].isdigit():
+            pid, name, created, web, cmdline = fields
+            procs[int(pid)] = PyProc(int(pid), name, datetime.fromisoformat(created) if created else None,
+                                     web == "1", cmdline.strip())
+    if os.getpid() not in procs:    # 正向對照:本程序就是 python,清單裡沒有自己代表查詢失敗,不是「沒有程序」
+        raise RuntimeError(f"程序清單不完整(rc={run.returncode}) {run.stderr.strip()[:80]}")
+    return procs
+
+
+def live_logs_dir() -> Path:
+    """排程的鎖檔在主工作目錄;從分支 worktree 執行時 BASE/logs 裡沒有。"""
+    common = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=BASE, capture_output=True, text=True,
+                            encoding="utf-8", errors="replace").stdout.strip()    # 主工作目錄回 ".git",分支回絕對路徑
+    return ((BASE / common).resolve().parent if common else BASE) / "logs"
+
+
+def judge_lock(lock: dict, procs: dict[int, PyProc] | None) -> tuple[str, str]:
+    """鎖檔內容 + 程序清單(None=查詢失敗)→ (RUNNING / STALE / UNKNOWN, 說明)。"""
     try:
-        out = subprocess.run(
-            ["powershell", "-NoProfile", "-Command",
-             "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'python.exe' } | "
-             "ForEach-Object { $_.CommandLine }"],
-            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30).stdout
+        pid = int(lock["pid"])
+    except (KeyError, TypeError, ValueError):
+        return "UNKNOWN", "內容壞掉,讀不到 PID"
+    who = f"PID {pid},started_at {lock.get('started_at')}"
+    if procs is None:
+        if _pid_exists(pid):
+            return "RUNNING", f"{who}(程序清單查詢失敗,只確認 PID 存活)"
+        return "STALE", f"{who},PID 已不存在"
+    proc = procs.get(pid)
+    blocks_next = ";排程取鎖只看 PID 是否存活,下一次會被它擋下而跳過,先回報"
+    if proc is None:
+        if _pid_exists(pid):
+            return "STALE", f"{who},PID 已被非 python 程序重用{blocks_next}"
+        return "STALE", f"{who},PID 已不存在"
+    try:
+        started = datetime.strptime(str(lock.get("started_at")), "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        started = None
+    # 寫鎖檔時 PID 屬於鎖檔主人,所以比 started_at 晚啟動的必定是別的程序;無法比對時當成仍在執行。
+    if started and proc.created and proc.created > started + LOCK_CLOCK_SLACK:
+        return "STALE", f"{who},PID 已被 {proc.created:%Y-%m-%d %H:%M:%S} 才啟動的 {proc.name} 重用{blocks_next}"
+    return "RUNNING", who
+
+
+def check_processes() -> None:
+    item = "pipeline 程序"
+    logs = live_logs_dir()
+    # 先讀鎖檔再查程序:順序相反時,剛啟動的 pipeline 會有鎖檔卻不在清單內,被誤判成殘留。
+    locks = {name: _read_lock(logs / name) for name in PIPELINE_LOCKS if (logs / name).exists()}
+    try:
+        procs = query_python_processes()
     except Exception as exc:  # noqa: BLE001
-        add("WARN", "執行中程序", f"無法查詢: {exc}")
-        return
-    keys = ("smart_update_auto", "twstock", "daily_pipeline", "shadow_dataA", "ingest_all", "run_weekly_retrain")
-    running = sorted({k for line in out.splitlines() for k in keys if k in line})
-    add("STOP" if running else "OK", "pipeline 程序",
-        ("執行中: " + ", ".join(running) + " — 不要並行操作") if running else "無")
+        procs = None
+        add("WARN", item, f"無法查詢程序清單,不能當成沒有在執行: {exc}")
+    found = list((procs or {}).values())
+    running = sorted({k for p in found for k in PIPELINE_KEYS if k in p.cmdline})
+    warnings, owners = [], set()
+    for name, lock in locks.items():
+        state, detail = judge_lock(lock, procs)
+        if state == "RUNNING":
+            running.append(f"{name}({detail})")
+            owners.add(int(lock["pid"]))
+        elif state == "STALE":
+            warnings.append(f"殘留鎖檔 {name}: {detail}")
+        else:
+            warnings.append(f"無法判斷: 鎖檔 {name} {detail}")
+    # 網頁伺服器由夜間排程啟動,同樣讀不到指令列;占用 8001 埠就能確認身分,只註記、不每天 WARN。
+    web = [p for p in found if not p.cmdline and p.owns_web_port]
+    unreadable = [p for p in found if not p.cmdline and p.pid not in owners and not p.owns_web_port]
+    if unreadable:
+        warnings.append("無法判斷: python 程序讀不到指令列,可能是排程: " + ", ".join(
+            f"PID {p.pid}" + (f"({p.created:%m-%d %H:%M:%S} 啟動)" if p.created else "") for p in unreadable))
+    if running:
+        add("STOP", item, "執行中: " + ", ".join(running) + " — 不要並行操作")
+    for detail in warnings:
+        add("WARN", item, detail)
+    if not running and not warnings and procs is not None:
+        add("OK", item, "無" + "".join(f"(PID {p.pid} 讀不到指令列,占用 8001 埠=網頁伺服器)" for p in web))
 
 
 def check_api() -> None:
