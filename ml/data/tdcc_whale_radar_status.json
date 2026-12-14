@@ -1,20 +1,10 @@
 {
   "status": "OK",
-  "as_of_date": "20261204",
-  "previous_date": "20261127",
-  "generated_at": "2026-12-14T07:03:48.505146+08:00",
+  "as_of_date": "20261211",
+  "previous_date": "20261204",
+  "generated_at": "2026-12-15T07:04:25.890458+08:00",
   "sources": {
     "previous": {
-      "path": "F:\\stock\\集保分散\\tdcc_20261127.csv",
-      "sha256": "9669ee1d86ac17e636494c1f2d2b7d3cd260155da23d53290f5a46b67163ecdc",
-      "date": "20261127",
-      "raw_rows": 70329,
-      "raw_tickers": 4137,
-      "four_digit_rows": 50898,
-      "four_digit_tickers": 2994,
-      "required_levels_per_ticker": 15
-    },
-    "current": {
       "path": "F:\\stock\\集保分散\\tdcc_20261204.csv",
       "sha256": "543ae5491d01ba2b7f4bd41b7e3edcbb24827cd0943b72e64518f53502a934d9",
       "date": "20261204",
@@ -24,15 +14,25 @@
       "four_digit_tickers": 2995,
       "required_levels_per_ticker": 15
     },
-    "paired_tickers": 2993,
-    "pair_coverage": 0.9993322203672788,
+    "current": {
+      "path": "F:\\stock\\集保分散\\tdcc_20261211.csv",
+      "sha256": "cd739e1892356b676db0fb323b619cfec26088bbd8cc8cd08592336bc491d25f",
+      "date": "20261211",
+      "raw_rows": 70635,
+      "raw_tickers": 4155,
+      "four_digit_rows": 50983,
+      "four_digit_tickers": 2999,
+      "required_levels_per_ticker": 15
+    },
+    "paired_tickers": 2995,
+    "pair_coverage": 0.9986662220740247,
     "current_only_tickers": [
-      "7548",
-      "7977"
+      "0053",
+      "7964",
+      "7978",
+      "7982"
     ],
-    "previous_only_tickers": [
-      "0053"
-    ]
+    "previous_only_tickers": []
   },
   "definition": {
     "whale_levels": [
@@ -52,10 +52,10 @@
     "min_whale_delta_pp": 3.0,
     "retail_delta_less_than": 0
   },
-  "named_radar_rows": 14,
+  "named_radar_rows": 4,
   "outputs": {
-    "ml/data/tdcc_whale_snapshot.csv": "14bf7b32173976ac78492516d54b4e9efec3ef69c982875f29c585696dd310de",
-    "ml/data/tdcc_whale_deltas.csv": "7cbf7ba3419fcebf46a10871bb5337e10d24725141167ab094e89edd1e86300f",
-    "logs/tdcc_whale_delta_20261204.csv": "e4e2af1890befa14c103f982e21dd40daae59d8980977176c629b4901a51c5f9"
+    "ml/data/tdcc_whale_snapshot.csv": "f22d4371d403028eddfb3dbd4e7e487bb39712afbf1b47726a044efe60b831a9",
+    "ml/data/tdcc_whale_deltas.csv": "1938007a3d450bc86a4ebfb8b8ff3edb6622cbc9f6f8c7e638da272ac730a3cc",
+    "logs/tdcc_whale_delta_20261211.csv": "e9d70916f8ca190311c1c19fd96b0e2c854de2a7e7d2f5b4fcb1323cf5bd4bc4"
   }
 }
