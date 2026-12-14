@@ -61,7 +61,7 @@ def case(tmp_path, monkeypatch):
     def technical(*args):
         return {"signal_date": "2026-09-04", "close": 90.5, "v20": -.005, "v60": .08,
             "rsi": 55., "vol_ratio": .9, "macd_delta_rel": .001, "ma20": 91.,
-            "elow": 89., "ehigh": 92., "foreign20": 10., "vol_today_lots": 800.,
+            "elow": 89., "ehigh": 92., "foreign20": 10., "vol_today_lots": 800., "vol_med20_lots": 800.,
             "wash_from_hi10": .105, "vr_today": .9, "foreign_prev5": -10., "foreign_today": 2.,
             "trust_today": 0., "day_ret": 0., "prev_below_ma20": True}
     monkeypatch.setattr(gen, "_technical", technical)

@@ -48,6 +48,7 @@ SECTOR_MAP = BASE_DIR / "ml" / "data" / "sector_mapping.csv"
 
 # --- 驗證過的門檻(改前需回測,見 CLAUDE.md)---
 MIN_LIQUIDITY_LOTS = 500          # 均量 >= 500 張
+MAIN_MIN_MEDIAN_LOTS = 250        # 主 lane 另需 20 日成交量中位數 >= 250 張(#48 PASS,PM 2026-12-14 核可;rere lane 不套用)
 MA20_LOW = -0.02                  # 貼MA20下限(-2%,再低=跌破/接刀)
 MA20_HIGH = 0.08                  # 貼MA20上限(+8%,再高=追高)
 MAX_VOL_RATIO = 2.5              # 量比 >= 2.5 = 爆量,剔除
@@ -261,6 +262,7 @@ def _technical(ticker: str, as_of: date | None = None) -> dict[str, Any] | None:
         "ehigh": float(r.get("momentum_entry_high")) if pd.notna(r.get("momentum_entry_high")) else np.nan,
         "foreign20": float(fb.tail(20).sum()),
         "vol_today_lots": float(vol.iloc[-1] / 1000),      # 當日量(張),規則7雙量檢查用
+        "vol_med20_lots": float(vol.tail(20).median() / 1000),  # 20 日成交量中位數(張),主 lane 流動性下限用
         # rere lane 專用(基準 2026-07-15 重定:60日 +4.58%/勝率35.8%(2026-07-15 重定:停損+除息還原,backtest_rere_lane_baseline.py;舊+9.40%/50.6%為無停損legacy))
         "wash_from_hi10": float(hi10 / close - 1.0),      # 近10日高點殺下來的幅度
         "vr_today": vr_today,                              # 今日量/20日均量
@@ -576,6 +578,8 @@ def generate(as_of: str | None = None, *, trade_date: str | None = None,
         t = _technical(tk, required)
         if t is None:
             continue
+        if t["vol_med20_lots"] < MAIN_MIN_MEDIAN_LOTS:
+            continue  # 均量靠單日大量撐高、平常沒什麼成交 → 不進主 lane(兩份影子名單同池)
         if not _pattern_ok(t):
             continue  # 型態不過 → 直接不進(ChipK 救不了)
         ck = ck_by.get(tk, {})

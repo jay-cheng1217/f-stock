@@ -117,7 +117,7 @@ python scripts/generate_entry_candidates.py --date <YYYY-MM-DD> -o logs/entry_li
 Do NOT start from `chipk_model_diagnosis` and back into a list (that puts the veto layer first and lets strong ChipK rescue weak 型態 — a recurring error). The script's 型態 gate runs first; ChipK only vetoes/downgrades. Thresholds live at the top of the script (change → backtest first, per CLAUDE.md).
 
 The generator outputs TWO lanes:
-- **Main lane** (溫和動能): 貼MA20 pattern gate → ChipK veto → **型態乾淨度排序取 12**(2026-10-07 PM 核可,BT-main-lane-ranking 4/4 PASS;2026-10-20 訊號起官方警示否決先做、由第 13 名起補位,#43)。模型 pred20 只是顯示欄位,**不過濾、不排序**;OM<0 防呆仍擋。舊規則(模型不反對→clean+pred20 排序)改為 plan 的 `shadow_legacy_main` 影子列,`entry_filter_tracker.py --legacy` 記入 `ml/reports/entry_filter_ledger_legacy_main.csv` 並行 ≥60 日。Kinds: go/small。
+- **Main lane** (溫和動能): 20 日均量≥500張且**中位數≥250張**(中位數為 2026-12-15 名單起,#48,只有主 lane) → 貼MA20 pattern gate → ChipK veto → **型態乾淨度排序取 12**(2026-10-07 PM 核可,BT-main-lane-ranking 4/4 PASS;2026-10-20 訊號起官方警示否決先做、由第 13 名起補位,#43)。模型 pred20 只是顯示欄位,**不過濾、不排序**;OM<0 防呆仍擋。舊規則(模型不反對→clean+pred20 排序)改為 plan 的 `shadow_legacy_main` 影子列,`entry_filter_tracker.py --legacy` 記入 `ml/reports/entry_filter_ledger_legacy_main.csv` 並行 ≥60 日。Kinds: go/small。
   **MS 動能影子(2026-10-20 訊號起,#45 前瞻驗證)**:plan 的 `shadow_ms_main` = 主 lane 候選中距月線 <= +4% 者依 6-1 動能取 12,
   `entry_filter_tracker.py --ms` 記入 `ml/reports/entry_filter_ledger_ms_shadow.csv`,儀表板「🧪 MS 動能影子名單」只呈現。
   **研究用,不是名單、不可當進場依據**;帳本只能與同期主 lane 帳本比(同一套觸發/失效價/到期),正式判定由凍結回測 2027-01 重跑。

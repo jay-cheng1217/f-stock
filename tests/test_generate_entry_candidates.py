@@ -355,6 +355,20 @@ def test_technical_asof_clamps_before_rolling(monkeypatch, tmp_path):
     assert out["signal_date"] == dates[-2].date().isoformat()
 
 
+def test_technical_reports_median_volume_not_inflated_by_one_block_day(monkeypatch, tmp_path):
+    """均量被單日大量撐過 500 張時仍回傳資料(rere 可用),但中位數要反映平常的量。"""
+    (tmp_path / "2330.csv").touch()
+    dates = pd.bdate_range("2026-06-01", periods=70)
+    frame = pd.DataFrame({"Date": dates, "Close": 100., "Volume": [100_000.] * 65 + [12_000_000.] + [100_000.] * 4,
+                          "Foreign_BuySell": 0., "Trust_BuySell": 0., "price_vs_ma20": .04, "price_vs_ma60": .10,
+                          "RSI_14": 60., "volume_ratio_20d": 1., "macd_hist_delta_3d": .1})
+    monkeypatch.setattr(gen, "DAILY_DIR", tmp_path)
+    monkeypatch.setattr(gen, "prepare_stock_frame", lambda p: frame.copy())
+    monkeypatch.setattr(gen, "annotate_momentum_continuation", lambda f: f)
+    out = gen._technical("2330", dates[-1].date())
+    assert out["vol_med20_lots"] == 100. < gen.MAIN_MIN_MEDIAN_LOTS
+
+
 def test_pick_rere_v2_splits_cap_between_subtypes():
     rows = ([dict(ticker=f"A{i}", ptype="shakeout_v2", score=3.0 - i * 0.01) for i in range(8)]
             + [dict(ticker=f"B{i}", ptype="shallow_v2", score=2.09 - i * 0.01) for i in range(5)]

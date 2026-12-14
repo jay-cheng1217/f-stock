@@ -75,6 +75,9 @@ canonical 產生器(`scripts/generate_entry_candidates.py`)現有兩條 lane:
   只顯示、不過濾、不排序**(PM 核可;回測票 #11 PASS 4/4:同一型態池上模型過濾+分數挑出的是池內最差一群)。
   舊規則(模型不反對→clean+pred20)改為影子名單 `shadow_legacy_main` → `ml/reports/entry_filter_ledger_legacy_main.csv`
   (每日 Phase-2 `run_kol_tracker_daily` 的 `entry_filter_tracker.py backfill --legacy`),與新排序並行 ≥60 日後 PM 裁決。
+  **2026-12-15 名單起(資料日 12/14)多一條流動性下限:20 日成交量中位數 ≥ 250 張**(#48 PASS,PM 2026-12-14 核可;
+  `docs/RESEARCH_liquidity_median_floor_20261213.md`)。擋的是「均量靠單日大量撐高、平常沒什麼成交」的股票,目的是買賣得動,
+  不是提高報酬。套在主 lane 候選池,兩份影子名單同池;**rere lane 的條件不變**。此日前後的主 lane 帳本分開看。
 - **rere lane(暴力轉機)**:深洗盤≥10% + 貼MA20±5% + 量縮<1.2x + 外資由賣轉買 + 收>MA60;淺洗盤型 8-10%。
   **v2 兩型(2026-10-07 起)**:蹲點型v2 / 淺洗盤型v2 = 同條件但**不要求外資拐點**(回測票 #10 PASS 12/12;
   來源釐清確認拐點不是她的規則、ablation 證明貢獻 0)。現行三型不成立時才掛 v2,另計上限 6 檔,

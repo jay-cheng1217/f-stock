@@ -20,7 +20,7 @@ TRADE = "2026-09-07"
 def _technical(*, rere=True):
     return {"signal_date": ASOF.isoformat(), "close": 90.5, "v20": -.005, "v60": .08,
             "rsi": 55., "vol_ratio": .9, "macd_delta_rel": .001, "ma20": 91.,
-            "elow": 89., "ehigh": 92., "foreign20": 10., "vol_today_lots": 800.,
+            "elow": 89., "ehigh": 92., "foreign20": 10., "vol_today_lots": 800., "vol_med20_lots": 800.,
             "wash_from_hi10": .105 if rere else .01, "vr_today": .9,
             "foreign_prev5": -10., "foreign_today": 2., "trust_today": 0.,
             "day_ret": 0., "prev_below_ma20": True}
@@ -50,6 +50,24 @@ def test_missing_main_margin_cannot_indirectly_veto_valid_rere(tmp_path, monkeyp
     assert rows[0]["lane"] == "rere"
     assert rows[0]["kind"] == "small"
     assert rows[0]["data_status"] == "OK"
+
+
+def test_main_lane_requires_median_volume_but_rere_does_not(tmp_path, monkeypatch):
+    """#48:均量靠單日大量撐高的股票不進主 lane 與兩份影子名單;剛好 250 張放行;rere lane 條件不變。"""
+    tickers = ["1111", "2222", "3333"]
+    pred = pd.DataFrame({"ticker": tickers, "source_date": ASOF.isoformat(),
+                         "pred_return_20d": .1, "recommendation": "建議買進"})
+    median = {"1111": 249.9, "2222": 250., "3333": 800.}
+    monkeypatch.setattr(entry, "_momentum_6_1", lambda *_: .2)
+    for rere in (False, True):
+        _configure_entry(tmp_path, monkeypatch, pred, {tk: 3. for tk in tickers}, rere=rere)
+        monkeypatch.setattr(entry, "_technical", lambda tk, *_: {**_technical(rere=rere), "vol_med20_lots": median[tk]})
+        result = entry.generate(ASOF.isoformat(), trade_date=TRADE, include_live=False)
+        lanes = {r["ticker"]: r.get("lane", "main") for r in result["rows"] if r["kind"] in ("go", "small")}
+        assert {tk for tk, lane in lanes.items() if lane != "rere"} == {"2222", "3333"}
+        assert lanes.get("1111") == ("rere" if rere else None)
+        for shadow in ("shadow_legacy_main", "shadow_ms_main"):
+            assert {r["ticker"] for r in result[shadow]} == {"2222", "3333"}
 
 
 def test_unknown_main_candidate_cannot_use_valid_candidate_slot(tmp_path, monkeypatch):
