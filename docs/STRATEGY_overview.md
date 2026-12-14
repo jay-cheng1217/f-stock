@@ -348,6 +348,8 @@ canonical 產生器(`scripts/generate_entry_candidates.py`)現有兩條 lane:
 
 - `skills/stock-entry-decision-workflow/SKILL.md` — 進場決策 SOP + 資料源 + 工具
 - `docs/RESEARCH_chipk_broker_top_fetch.md` — 分點抓取診斷封存
+- `docs/RESEARCH_rere_downtrend_20261214.md` — #52 rere 在趨勢下坡時怎麼做(2026-12-14):季線下洗盤型(H1)與結算前恐慌(H2)都 FAIL,
+  rere lane 維持收在季線上;對方下坡期帳戶是持平不是賺,差別在出場與部位。摘要在 `docs/rere_strategy.md`「趨勢下坡時 rere 怎麼做?」
 - `docs/TICKETS_post_review.md` — 架構審查後續 backlog
 - `AGENTS.md` — Codex 啟動守則(進場任務前先讀 skill)
 - `CLAUDE.md` — 三層防呆規則、開發規範

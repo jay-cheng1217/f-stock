@@ -2,11 +2,12 @@
 """回測票 #52 BT-rere-downtrend:rere 在趨勢下坡時做了什麼、系統擋掉什麼、有沒有保守版(唯讀研究)
 
 登記文件:docs/RESEARCH_rere_downtrend_20261214.md(判準寫死;文件未提交時 run 拒絕算報酬)。
-用法:python -X utf8 scripts/research_rere_downtrend.py selftest|state|count|run [--data-root F:/stock]
+用法:python -X utf8 scripts/research_rere_downtrend.py selftest|state|count|run|extra [--data-root F:/stock]
   selftest  合成資料檢查,不讀任何真實資料
   state     只列狀態:大盤季線下期間、對方各筆進場日的大盤/個股狀態、正式產生器的子型態判定(不算前瞻報酬)
   count     只數 H1 訊號數與 H2 事件數(不算前瞻報酬)
   run       需登記文件已提交;算 H1、H2、描述項,以及對方各筆部位與同日流動池的比較
+  extra     登記後才追加的描述(基準率、流動池依大盤狀態、兩段反彈);不影響判決
 分支工作目錄沒有日K:加 --data-root 指向主工作目錄(只讀取,不寫入)。輸出寫在本工作目錄的 ml/reports/。
 """
 from __future__ import annotations
@@ -496,6 +497,71 @@ def stage_run(root: Path) -> None:
     print(f"\n寫入 {OUT}")
 
 
+def stage_extra(root: Path) -> None:
+    """登記後追加的描述(2026-12-14,看過主結果之後才加;不影響 H1、H2 判決,報告第 7.6 節)。"""
+    reg = require_registration()
+    tw = market(root)
+    T, days = tw.set_index("date"), list(tw["date"])
+    idx, c, below = T["close"], tw["close"].to_numpy(), tw["below"].to_numpy()
+    d, P, L = panel(root, tw, with_returns=True)
+    out: dict = {"registered": reg}
+    # 1. 流動池本身依大盤狀態(判斷「大盤季線下比較差」是選股問題還是整個市場的問題)
+    out["流動池依大盤狀態"] = {("大盤季線下" if b else "大盤季線上"): {f"{h}根": {
+        "n": int(g[f"r{h}"].notna().sum()), "mean": g[f"r{h}"].mean(), "median": g[f"r{h}"].median(), "win": (g[f"r{h}"].dropna() > 0).mean() * 100,
+        "big_loss": (g[f"r{h}"].dropna() <= BIG_LOSS).mean() * 100} for h in HOLDS} for b, g in d.groupby("mkt_below")}
+
+    # 2. 減碼的基準率:隨便挑一天,之後大盤跌、8 根內跌破季線的機率
+    def base(lo: str, hi: str, only_above: bool) -> dict:
+        rows = [i for i, x in enumerate(days) if lo <= x <= hi and i + 10 < len(days) and np.isfinite(tw["ma60"].iloc[i]) and not (only_above and below[i])]
+        f5, f10 = (np.array([c[i + h] / c[i] - 1 for i in rows]) * 100 for h in (5, 10))
+        return {"日數": len(rows), "之後5根平均": f5.mean(), "之後5根下跌比例": (f5 < 0).mean() * 100, "之後10根平均": f10.mean(),
+                "之後10根下跌比例": (f10 < 0).mean() * 100, "8根內收在季線下的比例": np.mean([below[i + 1:i + 9].any() for i in rows]) * 100}
+    out["減碼基準率"] = {"2026-07-01~2026-11-27 全部交易日": base("2026-07-01", "2026-11-27", False),
+                     "同期間大盤在季線上的日子": base("2026-07-01", "2026-11-27", True), "2020-04 起大盤在季線上的日子": base(START, "2026-11-27", True)}
+
+    # 3. 下坡期兩段反彈:該股、同日流動池、加權
+    wins = []
+    for tk, name, a, b in (("6456", "業成(三根漲停)", "2026-11-09", "2026-11-12"), ("6278", "台表科(急跌日→漲停)", "2026-11-20", "2026-11-24"),
+                           ("6278", "台表科(第二次持有)", "2026-11-23", "2026-12-10"), ("6456", "業成(10/27→谷底)", "2026-10-27", "2026-11-09")):
+        rr = ((P.loc[b] / P.loc[a] - 1) * 100)[L.loc[a].fillna(False).astype(bool)].dropna()
+        wins.append({"段": name, "起": a, "迄": b, "該股%": rr[tk], "池中位%": rr.median(), "池平均%": rr.mean(), "百分位": (rr < rr[tk]).mean() * 100,
+                     "加權%": (idx[b] / idx[a] - 1) * 100, "池內上漲比例": (rr > 0).mean() * 100})
+    out["反彈段"] = wins
+
+    # 4. 下坡期看得到的動作,當天與前一天的大盤
+    acts = [("2026-10-13", "台表科融資全出"), ("2026-10-15", "存股戶撿"), ("2026-10-16", "瑞耘加碼35張"), ("2026-10-19", "瑞耘盤中撿"), ("2026-10-20", "減碼40筆"),
+            ("2026-10-30", "瑞耘盤中撿"), ("2026-11-04", "業成加到超過500張"), ("2026-11-13", "業成出510張"), ("2026-11-23", "台表科約370張〔推論〕"),
+            ("2026-12-10", "台表科資賣55張"), ("2026-12-14", "開盤當沖")]
+    out["動作日的大盤"] = [{"日": a, "動作": w, "當日%": T.at[a, "ret"] * 100, "前一日%": tw["ret"].iloc[days.index(a) - 1] * 100,
+                         "距季線%": T.at[a, "v60"] * 100, "大盤": T.at[a, "state"]} for a, w in acts]
+    w = tw[(tw["date"] >= "2026-10-13")].copy()                      # 「大跌當天或隔天才買」的基準率
+    w["near_drop"] = (w["ret"] <= -0.02) | (tw["ret"].shift(1).loc[w.index] <= -0.02)
+    out["大跌當日或隔日的基準率"] = {"期間": f"2026-10-13~{days[-1]}", "交易日數": len(w), "單日跌逾2%的天數": int((w["ret"] <= -0.02).sum()),
+                            "當日或前一日跌逾2%的天數": int(w["near_drop"].sum()), "比例%": float(w["near_drop"].mean() * 100)}
+    seg = tw[(tw["date"] >= "2026-10-06")]
+    out["大盤路徑"] = {"10/06收盤高": float(idx["2026-10-06"]), "最低收盤": [seg.loc[seg["close"].idxmin(), "date"], float(seg["close"].min())],
+                    "最後一日": [days[-1], float(c[-1])], "高點到最後一日%": (c[-1] / idx["2026-10-06"] - 1) * 100,
+                    "10/29起單日跌逾2%的天數": int((tw.loc[tw["date"] >= "2026-10-29", "ret"] <= -0.02).sum()),
+                    "10/29起單日漲逾2%的天數": int((tw.loc[tw["date"] >= "2026-10-29", "ret"] >= 0.02).sum()), "10/29起交易日數": int((tw["date"] >= "2026-10-29").sum())}
+
+    # 5. 系統帳本:不分期間,只依名單資料日的大盤狀態
+    led = pd.read_csv(root / "ml" / "reports" / "rere_lane_ledger.csv", dtype={"ticker": str}, encoding="utf-8-sig")
+    led = led[led["status"].isin(["holding", "stopped_out", "matured"]) & led["ret_pct"].notna() & led["duplicate_of"].isna()].copy()
+    pos = {x: i for i, x in enumerate(days)}
+    led["below"] = [bool(below[pos[x] - 1]) for x in led["entry_date"]]
+    led["twii"] = (led["last_date"].map(idx) / led["entry_date"].map(idx) - 1) * 100
+    out["系統帳本依大盤狀態"] = {("大盤季線下" if b else "大盤季線上"): {
+        "n": len(x), "mean": x["ret_pct"].mean(), "median": x["ret_pct"].median(), "win": (x["ret_pct"] > 0).mean() * 100, "big_loss": (x["ret_pct"] <= BIG_LOSS).mean() * 100,
+        "平均持有根數": x["days_held"].mean(), "同期加權平均": x["twii"].mean(), "扣掉同期加權": (x["ret_pct"] - x["twii"]).mean()} for b, x in led.groupby("below")}
+    post = OUT.with_name("bt_rere_downtrend_posthoc.json")
+    post.write_text(json.dumps(rounded(out), ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    for k, v in rounded(out).items():
+        print(f"\n== {k} ==")
+        for row in (v if isinstance(v, list) else v.items() if isinstance(v, dict) else [v]):
+            print(" ", row)
+    print(f"\n寫入 {post}")
+
+
 def selftest() -> None:
     assert third_wednesday(2026, 7) == date(2026, 7, 15) and third_wednesday(2026, 12) == date(2026, 12, 16) and third_wednesday(2020, 1) == date(2020, 1, 15)
     days = ["2026-07-13", "2026-07-14", "2026-07-16", "2026-07-17"]                  # 第三個週三休市 → 順延
@@ -526,10 +592,10 @@ def selftest() -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["selftest", "state", "count", "run"])
+    ap.add_argument("stage", choices=["selftest", "state", "count", "run", "extra"])
     ap.add_argument("--data-root", default=None, help="含 日K資料/大盤指數 的目錄(預設本工作目錄;分支工作目錄請指向主工作目錄)")
     a = ap.parse_args()
     if a.stage == "selftest":
         selftest()
     else:
-        {"state": stage_state, "count": stage_count, "run": stage_run}[a.stage](data_root(a.data_root))
+        {"state": stage_state, "count": stage_count, "run": stage_run, "extra": stage_extra}[a.stage](data_root(a.data_root))
