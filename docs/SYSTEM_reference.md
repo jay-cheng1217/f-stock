@@ -146,6 +146,7 @@ Layer 3: API/ML    app.py (FastAPI) + ml/ (LightGBM 預測)
   存 `logs/official_block_trade_cache/twse/`，2020-01-02 起；`load_block_trades()` 讀明細）。該端點對「當日無鉅額」與
   「非交易日」回的都是 `stat=OK` 加空陣列，所以只問官方行情快取裡有的交易日，空資料日用 `--recheck-empty` 複查；
   寫入快取前驗「明細股數加總＝總計列」（金額因外幣 ETF 換匯後才加總，對不上是正常的，不驗）。
+  當日資料的公布時間：2026-12-14 19:17 查詢時已有當日 27 筆且與總計相符（只驗一天，最早公布時間未知）。
   上櫃只有當年度 openapi `tpex_daily_trade_block_day`，以**名稱**為鍵（沒有代號）。
 - 目前系統沒有任何地方扣除鉅額。2026-12-13 兩張事前登記回測結案（#47 `docs/RESEARCH_block_trade_volume_20261213.md`、
   #48 `docs/RESEARCH_liquidity_median_floor_20261213.md`）：只有**流動性閘**受影響到值得處理（每年約 50 張卡靠鉅額過關）；
