@@ -1,0 +1,118 @@
+{
+  "strategy_version": "momentum_continuation_v1_20260625",
+  "config": {
+    "start_date": "2024-01-01",
+    "end_date": null,
+    "max_signals_per_day": 10,
+    "friction": 0.004,
+    "hold_days": [
+      1,
+      2,
+      3,
+      5,
+      10,
+      20
+    ],
+    "asof": "20261216"
+  },
+  "rows": 1413215,
+  "setup_count": 6667,
+  "filled_count": 5785,
+  "missed_gap_up_count": 563,
+  "summary": [
+    {
+      "hold_days": 1,
+      "n": 5785,
+      "mean_return": -0.008726737963460487,
+      "median_return": -0.012196721311475419,
+      "win_rate": 0.34831460674157305,
+      "p25": -0.033465930018416135,
+      "p75": 0.010289006683567473
+    },
+    {
+      "hold_days": 2,
+      "n": 5783,
+      "mean_return": -0.008206301732964357,
+      "median_return": -0.015084718923198622,
+      "win_rate": 0.3781774165657963,
+      "p25": -0.046120047309284484,
+      "p75": 0.020322391060588422
+    },
+    {
+      "hold_days": 3,
+      "n": 5775,
+      "mean_return": -0.007812282563028529,
+      "median_return": -0.018117647058823568,
+      "win_rate": 0.3825108225108225,
+      "p25": -0.056135474718816525,
+      "p75": 0.028502746710989738
+    },
+    {
+      "hold_days": 5,
+      "n": 5762,
+      "mean_return": -0.005772681009421228,
+      "median_return": -0.020858669496182033,
+      "win_rate": 0.39673724401249566,
+      "p25": -0.0710466949666465,
+      "p75": 0.039478260869565185
+    },
+    {
+      "hold_days": 10,
+      "n": 5731,
+      "mean_return": -0.001664483124549091,
+      "median_return": -0.02415113350125941,
+      "win_rate": 0.4102250916070494,
+      "p25": -0.095744682315688,
+      "p75": 0.06325212322227247
+    },
+    {
+      "hold_days": 20,
+      "n": 5705,
+      "mean_return": 0.004577959511512742,
+      "median_return": -0.0378235294117647,
+      "win_rate": 0.4101665205959685,
+      "p25": -0.13093498452012375,
+      "p75": 0.09326027397260273
+    }
+  ],
+  "latest_setups": [
+    {
+      "Date": "2026-12-15",
+      "ticker": "8272",
+      "name": "全景軟體",
+      "sector": "資訊服務業",
+      "Close": 131.0,
+      "momentum_score": 0.739511,
+      "momentum_setup_age_days": 0.0,
+      "momentum_entry_low": 126.415,
+      "momentum_entry_limit": 131.0,
+      "momentum_entry_high": 132.965,
+      "price_vs_ma5": 0.031496063,
+      "price_vs_ma20": 0.3282636248,
+      "price_vs_ma60": 0.5919632188,
+      "volume_ratio_20d": 4.1758371094,
+      "RSI_14": 67.2364082795,
+      "MACDh_12_26_9": 4.064066728,
+      "missed_gap_up": false
+    },
+    {
+      "Date": "2026-12-15",
+      "ticker": "7765",
+      "name": "中華資安",
+      "sector": "數位雲端",
+      "Close": 464.0,
+      "momentum_score": 0.710206,
+      "momentum_setup_age_days": 0.0,
+      "momentum_entry_low": 447.76,
+      "momentum_entry_limit": 464.0,
+      "momentum_entry_high": 470.96,
+      "price_vs_ma5": 0.0733287069,
+      "price_vs_ma20": 0.3360207314,
+      "price_vs_ma60": 0.68019554,
+      "volume_ratio_20d": 2.7242067765,
+      "RSI_14": 74.6049954649,
+      "MACDh_12_26_9": 10.9802736711,
+      "missed_gap_up": false
+    }
+  ]
+}
