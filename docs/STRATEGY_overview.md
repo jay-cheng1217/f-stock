@@ -352,6 +352,8 @@ canonical 產生器(`scripts/generate_entry_candidates.py`)現有兩條 lane:
   rere lane 維持收在季線上;對方下坡期帳戶是持平不是賺,差別在出場與部位。摘要在 `docs/rere_strategy.md`「趨勢下坡時 rere 怎麼做?」
 - `docs/RESEARCH_close_buy_next_day_sell_20261215.md` — #53 收盤買、隔天賣(隔日沖)(2026-12-15):全池(H1)與「前一天外資買、投信賣」(H2)都 FAIL、
   一項都沒過。不扣成本的隔夜跳空是真的(勝率約 56%、平均 +0.29%),但證交稅 0.3% 就吃掉全部;不改名單。摘要在 `docs/rere_strategy.md` 玩法總表第 12 列
+- `docs/RESEARCH_rere_early_exit_20261216.md` — #54 大盤季線下進場的 rere 部位提早出場(−10% 停損+不抱回原點+最久 20 根)(2026-12-16):FAIL(六項過兩項)。
+  大賠消失但勝率、中位數變差,出場時機比隨機差;資金曲線變好只因在場較少,輸給同在場比例的大盤+現金(0.36 對 0.81)。rere lane 維持抱 60 根
 - `docs/TICKETS_post_review.md` — 架構審查後續 backlog
 - `AGENTS.md` — Codex 啟動守則(進場任務前先讀 skill)
 - `CLAUDE.md` — 三層防呆規則、開發規範
