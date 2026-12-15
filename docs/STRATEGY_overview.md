@@ -350,6 +350,8 @@ canonical 產生器(`scripts/generate_entry_candidates.py`)現有兩條 lane:
 - `docs/RESEARCH_chipk_broker_top_fetch.md` — 分點抓取診斷封存
 - `docs/RESEARCH_rere_downtrend_20261214.md` — #52 rere 在趨勢下坡時怎麼做(2026-12-14):季線下洗盤型(H1)與結算前恐慌(H2)都 FAIL,
   rere lane 維持收在季線上;對方下坡期帳戶是持平不是賺,差別在出場與部位。摘要在 `docs/rere_strategy.md`「趨勢下坡時 rere 怎麼做?」
+- `docs/RESEARCH_close_buy_next_day_sell_20261215.md` — #53 收盤買、隔天賣(隔日沖)(2026-12-15):全池(H1)與「前一天外資買、投信賣」(H2)都 FAIL、
+  一項都沒過。不扣成本的隔夜跳空是真的(勝率約 56%、平均 +0.29%),但證交稅 0.3% 就吃掉全部;不改名單。摘要在 `docs/rere_strategy.md` 玩法總表第 12 列
 - `docs/TICKETS_post_review.md` — 架構審查後續 backlog
 - `AGENTS.md` — Codex 啟動守則(進場任務前先讀 skill)
 - `CLAUDE.md` — 三層防呆規則、開發規範
