@@ -1,0 +1,118 @@
+{
+  "strategy_version": "momentum_continuation_v1_20260625",
+  "config": {
+    "start_date": "2024-01-01",
+    "end_date": null,
+    "max_signals_per_day": 10,
+    "friction": 0.004,
+    "hold_days": [
+      1,
+      2,
+      3,
+      5,
+      10,
+      20
+    ],
+    "asof": "20261217"
+  },
+  "rows": 1415281,
+  "setup_count": 6670,
+  "filled_count": 5787,
+  "missed_gap_up_count": 564,
+  "summary": [
+    {
+      "hold_days": 1,
+      "n": 5787,
+      "mean_return": -0.0087403070627435,
+      "median_return": -0.012196721311475419,
+      "win_rate": 0.348194228443062,
+      "p25": -0.03348015602044402,
+      "p75": 0.010287360484640854
+    },
+    {
+      "hold_days": 2,
+      "n": 5785,
+      "mean_return": -0.008225576796396473,
+      "median_return": -0.015090573012939031,
+      "win_rate": 0.3780466724286949,
+      "p25": -0.04613483146067421,
+      "p75": 0.020320457796852546
+    },
+    {
+      "hold_days": 3,
+      "n": 5782,
+      "mean_return": -0.0077645103641935595,
+      "median_return": -0.01811010558069381,
+      "win_rate": 0.38273953649256315,
+      "p25": -0.05614687405005575,
+      "p75": 0.028546786802807093
+    },
+    {
+      "hold_days": 5,
+      "n": 5769,
+      "mean_return": -0.005816611026867762,
+      "median_return": -0.020853932584269593,
+      "win_rate": 0.3969492113017854,
+      "p25": -0.07106114398422103,
+      "p75": 0.039478260869565185
+    },
+    {
+      "hold_days": 10,
+      "n": 5737,
+      "mean_return": -0.0014151386547537228,
+      "median_return": -0.024146520146520186,
+      "win_rate": 0.4103189820463657,
+      "p25": -0.09578082191780823,
+      "p75": 0.06342857142857139
+    },
+    {
+      "hold_days": 20,
+      "n": 5709,
+      "mean_return": 0.004557676578889907,
+      "median_return": -0.037783783783783775,
+      "win_rate": 0.41022946225258367,
+      "p25": -0.13093498452012375,
+      "p75": 0.09317868338557989
+    }
+  ],
+  "latest_setups": [
+    {
+      "Date": "2026-12-16",
+      "ticker": "3609",
+      "name": "三一東林",
+      "sector": "電子零組件業",
+      "Close": 38.25,
+      "momentum_score": 0.627185,
+      "momentum_setup_age_days": 0.0,
+      "momentum_entry_low": 36.91125,
+      "momentum_entry_limit": 38.25,
+      "momentum_entry_high": 38.82375,
+      "price_vs_ma5": 0.0374288039,
+      "price_vs_ma20": 0.1527160401,
+      "price_vs_ma60": 0.3589531028,
+      "volume_ratio_20d": 1.573572889,
+      "RSI_14": 77.7202479848,
+      "MACDh_12_26_9": 0.2160074269,
+      "missed_gap_up": false
+    },
+    {
+      "Date": "2026-12-16",
+      "ticker": "6150",
+      "name": "撼訊",
+      "sector": "電腦及週邊設備業",
+      "Close": 84.8000030518,
+      "momentum_score": 0.602557,
+      "momentum_setup_age_days": 0.0,
+      "momentum_entry_low": 83.528003006,
+      "momentum_entry_limit": 84.8000030518,
+      "momentum_entry_high": 86.0720030975,
+      "price_vs_ma5": -0.011424546,
+      "price_vs_ma20": 0.106977389,
+      "price_vs_ma60": 0.1888128647,
+      "volume_ratio_20d": 1.0847636285,
+      "RSI_14": 56.4794198436,
+      "MACDh_12_26_9": 0.5837487863,
+      "missed_gap_up": false
+    }
+  ]
+}

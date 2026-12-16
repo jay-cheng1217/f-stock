@@ -17319,7 +17319,7 @@
 00986B,2026-12-01,TPEX,ex_right_dividend,9.7,9.68,9.68,0.9979381443298968,0.9979381443298968,https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ
 4735,2026-12-01,TPEX,ex_right_dividend,34.35,33.85,33.85,0.985443959243086,0.985443959243086,https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ
 00406A,2026-12-02,TWSE,ex_right_dividend,7.24,7.1,7.1,0.9806629834254142,0.9806629834254142,https://www.twse.com.tw/rwd/zh/exRight/TWT49U
-00950B,2026-12-02,TPEX,ex_right_dividend,13.83,13.77,13.77,0.9956616052060737,0.9956616052060737,https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ
+00950B,2026-12-02,TPEX,ex_right_dividend,13.83,13.77,13.77,0.9956616052060736,0.9956616052060736,https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ
 00966B,2026-12-02,TPEX,ex_right_dividend,13.52,13.45,13.45,0.9948224852071006,0.9948224852071006,https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ
 00946,2026-12-03,TWSE,ex_right_dividend,13.02,12.96,12.96,0.9953917050691246,0.9953917050691246,https://www.twse.com.tw/rwd/zh/exRight/TWT49U
 00953B,2026-12-03,TWSE,ex_right_dividend,9.66,9.59,9.59,0.9927536231884058,0.9927536231884058,https://www.twse.com.tw/rwd/zh/exRight/TWT49U
@@ -17416,5 +17416,17 @@
 00991B,2026-12-16,TWSE,ex_right_dividend,15.31,15.23,15.23,0.9947746570868713,0.9947746570868713,https://www.twse.com.tw/rwd/zh/exRight/TWT49U
 00992B,2026-12-16,TPEX,ex_right_dividend,9.99,9.89,9.89,0.98998998998999,0.98998998998999,https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ
 00999A,2026-12-16,TWSE,ex_right_dividend,7.77,7.63,7.63,0.981981981981982,0.981981981981982,https://www.twse.com.tw/rwd/zh/exRight/TWT49U
+00710B,2026-12-17,TWSE,ex_right_dividend,18.96,18.57,18.57,0.9794303797468354,0.9794303797468354,https://www.twse.com.tw/rwd/zh/exRight/TWT49U
+00711B,2026-12-17,TWSE,ex_right_dividend,15.52,15.32,15.32,0.9871134020618557,0.9871134020618557,https://www.twse.com.tw/rwd/zh/exRight/TWT49U
+00712,2026-12-17,TWSE,ex_right_dividend,6.7,6.5,6.5,0.9701492537313433,0.9701492537313433,https://www.twse.com.tw/rwd/zh/exRight/TWT49U
+00929,2026-12-17,TWSE,ex_right_dividend,22.42,22.04,22.04,0.983050847457627,0.983050847457627,https://www.twse.com.tw/rwd/zh/exRight/TWT49U
+00986D,2026-12-17,TPEX,ex_right_dividend,14.43,14.34,14.34,0.9937629937629938,0.9937629937629938,https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ
+00998A,2026-12-17,TPEX,ex_right_dividend,15.17,14.79,14.79,0.9749505603164139,0.9749505603164139,https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ
+01010T,2026-12-17,TWSE,ex_right_dividend,10.09,9.99,9.99,0.9900891972249752,0.9900891972249752,https://www.twse.com.tw/rwd/zh/exRight/TWT49U
+3040,2026-12-17,TWSE,ex_right_dividend,22.9,19.4,19.4,0.8471615720524017,0.8471615720524017,https://www.twse.com.tw/rwd/zh/exRight/TWT49U
+6021,2026-12-17,TPEX,ex_right_dividend,39.2,38.19,38.2,0.9742346938775509,0.9744897959183674,https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ
+6548,2026-12-17,TPEX,ex_right_dividend,57.1,56.65,56.7,0.9921190893169877,0.9929947460595446,https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ
+8070,2026-12-17,TWSE,ex_right_dividend,42.55,41.75,41.75,0.9811985898942421,0.9811985898942421,https://www.twse.com.tw/rwd/zh/exRight/TWT49U
 6108,2026-12-18,TWSE,capital_reduction,33.6,43.71,43.7,1.300892857142857,1.3005952380952381,https://www.twse.com.tw/rwd/zh/reducation/TWTAUU
 6141,2026-12-21,TWSE,capital_reduction,26.75,33.69,33.7,1.2594392523364486,1.2598130841121495,https://www.twse.com.tw/rwd/zh/reducation/TWTAUU
+6870,2026-12-28,TPEX,par_value_change,531.0,132.75,133.0,0.25,0.2504708097928437,https://www.tpex.org.tw/www/zh-tw/bulletin/pvChgRslt
